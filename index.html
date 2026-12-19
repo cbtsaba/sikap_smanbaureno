@@ -562,6 +562,29 @@ a{color:var(--navy-700);}
 .lt-sign{position:relative;height:62px;}
 .lt-sign img{max-height:62px;max-width:120px;position:absolute;left:0;top:0;}
 .lt-sign img.lt-stamp{left:48px;opacity:.85;}
+
+/* ---------- Dropdown dengan pencarian ---------- */
+.cb{position:relative;display:block;width:100%;}
+.cb-native{display:none !important;}
+.cb-input{
+  width:100%;padding:11px 38px 11px 14px;border:1.5px solid var(--border);border-radius:11px;font:inherit;color:inherit;cursor:text;text-overflow:ellipsis;
+  background:#f6fafa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231a7482' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center;
+}
+.cb-input:hover{border-color:#b7d3d3;}
+.cb-input:focus{outline:none;border-color:var(--navy-700);box-shadow:0 0 0 4px rgba(26,116,130,.14);background-color:#fff;}
+.cb.dis .cb-input{opacity:.6;cursor:not-allowed;}
+.toolbar .cb{display:inline-block;width:auto;min-width:170px;}
+.toolbar .cb-input{padding:8px 32px 8px 12px;border-radius:8px;}
+td .cb,th .cb{min-width:120px;}
+td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radius:8px;background-position:right 9px center;}
+.cb-list{position:fixed;display:none;z-index:3000;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);overflow-y:auto;padding:5px;}
+.cb-opt{padding:8px 11px;border-radius:8px;font-size:13.5px;cursor:pointer;color:#1d2f33;}
+.cb-opt:hover,.cb-opt.hi{background:var(--navy-100);}
+.cb-opt.sel{font-weight:700;color:var(--navy-800);}
+.cb-none{padding:10px;color:#6a8085;font-size:13px;}
+/* hiasan tidak boleh menutupi tombol */
+.hero::after,.menu-card::after,.stat::after,.login-side::before,.login-side::after,#loginPage::before,#loginPage::after{pointer-events:none;}
+.hero-right{position:relative;z-index:2;}
 </style>
 </head>
 <body>
@@ -801,7 +824,7 @@ a{color:var(--navy-700);}
             <label><input type="radio" name="sa_jenis" value="banyak" onchange="srToggleJumlah()"> Surat banyak</label>
           </div>
         </div>
-        <div class="field" id="sa_jumlahWrap" style="display:none;max-width:200px;"><label>Jumlah surat</label><input id="sa_jumlah" type="number" min="2" max="100" value="2"></div>
+        <div class="field" id="sa_jumlahWrap" style="display:none;max-width:320px;"><label>Jumlah surat</label><input id="sa_jumlah" type="number" min="2" max="100" value="2"><div class="helptext">Memakai 1 nomor urut, lalu ditambah .1 sampai .jumlah (contoh: 012.1, 012.2, 012.3).</div></div>
         <div class="field" style="max-width:260px;"><label>Tanggal Surat</label><input id="sa_tanggal" disabled><div class="helptext">Otomatis tanggal hari ini dan tidak dapat diubah.</div></div>
         <button class="btn btn-dark" id="saBtn" onclick="generateSrNomor()">⚙️ Generate Nomor Urut</button>
       </div>
@@ -1421,7 +1444,7 @@ function doLogin(e){
 }
 function logout(){
   sessionStorage.removeItem('sikap_session');
-  currentUser = null;
+  currentUser = null; currentModule='home'; currentPage='home';
   document.getElementById('appPage').style.display='none';
   document.getElementById('loginPage').style.display='flex';
   generateCaptcha();
@@ -2920,7 +2943,7 @@ function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;'
 function srToday(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function srFmt(d){ if(!d) return '-'; return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}); }
 function isAdminUser(){ return normRole(currentUser.role)==='admin'; }
-function srLogs(){ return Object.values(DB.get('suratLog',{})||{}).sort((a,b)=>(b.ts||0)-(a.ts||0)); }
+function srLogs(){ return Object.values(DB.get('suratLog',{})||{}).sort((a,b)=>((b.bts||b.ts||0)-(a.bts||a.ts||0))||((a.sub||0)-(b.sub||0))); }
 function srKodeList(){ const k=DB.get('suratKode',[]); return Array.isArray(k)?k:Object.values(k); }
 function srCounter(){ return DB.get('suratCounter',{})||{}; }
 function srPad(n,d){ return String(n).padStart(d||3,'0'); }
@@ -3080,21 +3103,21 @@ async function generateSrNomor(){
     const tgl=srToday(), year=tgl.slice(0,4), tpl=DB.get('suratTpl',{}), digit=parseInt(tpl.digit,10)||3, akhir=tpl.akhiran||'';
     let start;
     if(fbDb){
-      const res=await fbDb.ref(FB_ROOT+'/suratCounter/'+year).transaction(cur=>(cur||0)+n);
+      const res=await fbDb.ref(FB_ROOT+'/suratCounter/'+year).transaction(cur=>(cur||0)+1);
       if(!res.committed) throw new Error('Penomoran gagal, coba lagi.');
-      const last=res.snapshot.val(); start=last-n+1; dbCache.suratCounter={...srCounter(),[year]:last};
-    } else { start=(srCounter()[year]||0)+1; dbCache.suratCounter={...srCounter(),[year]:start+n-1}; }
+      const last=res.snapshot.val(); start=last; dbCache.suratCounter={...srCounter(),[year]:last};
+    } else { start=(srCounter()[year]||0)+1; dbCache.suratCounter={...srCounter(),[year]:start}; }
     const batch=uid('b'), map={}, out=[], ts=Date.now();
     for(let i=0;i<n;i++){
-      const no=start+i, id=uid('sl');
-      const e={id,batch,ts:ts+i,nomor:no,tahun:year,kodeId:kode.id,kode:kode.kode,penggunaan:kode.penggunaan,perihal,tanggal:tgl,
-        nomorLengkap:kode.kode+'/'+srPad(no,digit)+(akhir?'/'+akhir:''),userId:currentUser.id,userNama:currentUser.nama,userRole:normRole(currentUser.role)};
+      const no=start, id=uid('sl');
+      const e={id,batch,bts:ts,sub:banyak?i+1:0,ts:ts+i,nomor:no,tahun:year,kodeId:kode.id,kode:kode.kode,penggunaan:kode.penggunaan,perihal,tanggal:tgl,
+        nomorLengkap:kode.kode+'/'+srPad(no,digit)+(banyak?'.'+(i+1):'')+(akhir?'/'+akhir:''),userId:currentUser.id,userNama:currentUser.nama,userRole:normRole(currentUser.role)};
       map[id]=e; out.push(e);
     }
     await srLogWrite(map);
     document.getElementById('saResult').innerHTML=srRowsHtml(out);
     document.getElementById('saResultCard').style.display='block';
-    srRenderHistory(); toast(n+' nomor surat berhasil dibuat.','ok');
+    srRenderHistory(); toast(banyak?'Nomor urut '+srPad(start,digit)+' dengan '+n+' surat (.1 s.d. .'+n+') berhasil dibuat.':'Nomor surat berhasil dibuat.','ok');
   }catch(err){ toast(err.message||'Gagal membuat nomor surat.','err'); }
   btn.disabled=false;
 }
@@ -3144,6 +3167,59 @@ function switchTab(group, name){
    sekarang dijalankan oleh onDbFirstLoadComplete() setelah data
    pertama kali berhasil dimuat dari Firebase — lihat bagian
    FIREBASE CONNECT + REALTIME SYNC di atas. */
+</script>
+<script>
+/* Dropdown yang bisa diketik untuk mencari pilihan (otomatis untuk semua <select>) */
+(function(){
+  const vd=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  const sd=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex');
+  Object.defineProperty(HTMLSelectElement.prototype,'value',{configurable:true,get(){return vd.get.call(this);},set(v){vd.set.call(this,v);if(this._cb)this._cb.sync();}});
+  Object.defineProperty(HTMLSelectElement.prototype,'selectedIndex',{configurable:true,get(){return sd.get.call(this);},set(v){sd.set.call(this,v);if(this._cb)this._cb.sync();}});
+  const E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const list=document.createElement('div'); list.className='cb-list'; document.body.appendChild(list);
+  let openCb=null;
+  list.addEventListener('mousedown',e=>{ e.preventDefault(); const d=e.target.closest('.cb-opt'); if(d&&openCb) openCb.choose(+d.dataset.i); });
+  function enhance(sel){
+    if(sel._cb||sel.multiple||sel.size>1) return;
+    const wrap=document.createElement('div'), inp=document.createElement('input');
+    wrap.className='cb'; inp.type='text'; inp.className='cb-input'; inp.autocomplete='off'; inp.spellcheck=false;
+    sel.parentNode.insertBefore(wrap,sel); wrap.appendChild(inp); wrap.appendChild(sel); sel.classList.add('cb-native');
+    const cb={items:[],hi:-1,input:inp};
+    sel._cb=cb;
+    cb.sync=()=>{ const o=sel.options[sel.selectedIndex]; inp.value=o?o.text:''; inp.disabled=sel.disabled; wrap.classList.toggle('dis',sel.disabled); };
+    const hl=()=>{ [...list.children].forEach((c,i)=>c.classList.toggle('hi',i===cb.hi)); const c=list.children[cb.hi]; if(c) c.scrollIntoView({block:'nearest'}); };
+    const build=q=>{
+      q=(q||'').toLowerCase(); cb.items=[...sel.options].filter(o=>!q||o.text.toLowerCase().includes(q)); cb.hi=q&&cb.items.length?0:-1;
+      list.innerHTML=cb.items.length?cb.items.map((o,i)=>'<div class="cb-opt'+(o.selected?' sel':'')+'" data-i="'+i+'">'+E(o.text||'\u00a0')+'</div>').join(''):'<div class="cb-none">Tidak ada hasil</div>';
+      hl();
+    };
+    const place=()=>{
+      const r=inp.getBoundingClientRect(), below=window.innerHeight-r.bottom;
+      list.style.left=r.left+'px'; list.style.width=Math.max(r.width,170)+'px';
+      if(below<230&&r.top>below){ list.style.top='auto'; list.style.bottom=(window.innerHeight-r.top+4)+'px'; list.style.maxHeight=Math.min(260,r.top-12)+'px'; }
+      else{ list.style.bottom='auto'; list.style.top=(r.bottom+4)+'px'; list.style.maxHeight=Math.min(260,below-12)+'px'; }
+    };
+    const open=()=>{ if(sel.disabled) return; openCb=cb; build(''); list.style.display='block'; place(); const s=list.querySelector('.sel'); if(s) s.scrollIntoView({block:'nearest'}); };
+    const close=()=>{ if(openCb===cb){ list.style.display='none'; openCb=null; } cb.sync(); };
+    cb.choose=i=>{ const o=cb.items[i]; if(!o){ return; } if(!o.selected){ o.selected=true; sel.dispatchEvent(new Event('change',{bubbles:true})); } inp.blur(); close(); };
+    inp.addEventListener('focus',()=>{ open(); inp.select(); });
+    inp.addEventListener('click',()=>{ if(openCb!==cb){ open(); inp.select(); } });
+    inp.addEventListener('input',()=>{ if(openCb!==cb) open(); build(inp.value); place(); });
+    inp.addEventListener('blur',close);
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(openCb!==cb) open(); const n=cb.items.length; if(n){ cb.hi=(cb.hi+(e.key==='ArrowDown'?1:-1)+n)%n; hl(); } }
+      else if(e.key==='Enter'){ e.preventDefault(); if(openCb===cb) cb.choose(cb.hi>=0?cb.hi:0); }
+      else if(e.key==='Escape'){ inp.blur(); }
+    });
+    new MutationObserver(cb.sync).observe(sel,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+    cb.sync();
+  }
+  const scan=root=>{ if(root.nodeType!==1) return; if(root.tagName==='SELECT') enhance(root); else root.querySelectorAll&&root.querySelectorAll('select').forEach(enhance); };
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(scan))).observe(document.body,{childList:true,subtree:true});
+  const closeOnMove=e=>{ if(openCb&&!list.contains(e.target)) openCb.input.blur(); };
+  window.addEventListener('scroll',closeOnMove,true); window.addEventListener('resize',closeOnMove);
+  scan(document.body);
+})();
 </script>
 </body>
 </html>
