@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SIKAP — Sistem Ketidakhadiran &amp; Pelanggaran Siswa</title>
+<title>SIMBA — Sistem Informasi Manajemen SMAN 1 Baureno</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -508,6 +508,37 @@ tbody tr:last-child td{border-bottom:none;}
 .sidebar .userchip .av{box-shadow:0 0 0 3px rgba(242,166,90,.25);}
 a{color:var(--navy-700);}
 .btn-primary:focus-visible,.btn:focus-visible,.navbtn:focus-visible{outline:3px solid rgba(242,166,90,.55);outline-offset:2px;}
+
+/* ---------- SIMBA: beranda menu, profil user ---------- */
+.hero{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px;
+  padding:30px 32px;border-radius:22px;color:#fff;position:relative;overflow:hidden;
+  background:radial-gradient(420px 220px at 90% 0%,rgba(242,166,90,.35),transparent 70%),var(--grad-navy);
+  box-shadow:var(--shadow-lg);
+}
+.hero::after{content:"";position:absolute;right:-60px;bottom:-90px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.18);}
+.hero h1{margin:6px 0 4px;font-size:28px;font-weight:800;color:#fff;}
+.hero .desc{color:#cfe6e8;font-size:14px;}
+.hero-sub{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#ffd9b0;font-weight:700;}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;}
+.menu-card{
+  text-align:left;border:1px solid var(--border);background:linear-gradient(145deg,#fff,#f5fafa);border-radius:20px;padding:26px 24px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s;color:var(--ink);
+}
+.menu-card::after{content:"";position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;background:var(--grad-gold);opacity:.14;transition:transform .4s;}
+.menu-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg);border-color:rgba(242,166,90,.7);}
+.menu-card:hover::after{transform:scale(1.5);}
+.mc-ic{width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--grad-navy);box-shadow:0 12px 22px -10px rgba(11,58,68,.7);margin-bottom:16px;}
+.mc-t{font-weight:800;font-size:15.5px;letter-spacing:.03em;color:var(--navy-900);}
+.mc-d{font-size:12.8px;color:var(--ink-soft);line-height:1.55;margin:6px 0 16px;min-height:40px;}
+.mc-go{font-weight:800;font-size:12.5px;color:var(--navy-700);}
+.mc-badge,.ready-tag{display:inline-block;background:var(--amber-100);color:var(--amber-600);font-size:11px;font-weight:800;letter-spacing:.08em;padding:5px 12px;border-radius:20px;border:1px dashed #e8b46a;}
+.menu-card.soon .mc-ic{background:linear-gradient(135deg,#9db6ba,#6f8f94);box-shadow:none;}
+.menu-card.soon{background:linear-gradient(145deg,#fff,#f3f6f6);}
+.ready-tag{margin:6px 0 10px;}
+.pu-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.pu-av{width:60px;height:60px;border-radius:50%;background:var(--grad-gold);color:var(--navy-950);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;box-shadow:0 10px 20px -8px rgba(242,166,90,.9);}
+.field input:disabled{background:#eef3f3;color:#6a8085;cursor:not-allowed;}
 </style>
 </head>
 <body>
@@ -522,27 +553,46 @@ a{color:var(--navy-700);}
   </div>
 </div>
 
+<!-- ============ MODAL BELUM READY ============ -->
+<div class="modal-bg" id="readyModalBg" onclick="if(event.target===this)closeReady()">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:46px;">🚧</div>
+    <h3 id="readyTitle"></h3>
+    <div class="ready-tag">BELUM READY</div>
+    <p>Menu ini masih dalam tahap pengembangan dan akan segera tersedia.</p>
+    <div class="form-actions" style="justify-content:center;"><button class="btn btn-dark" onclick="closeReady()">Mengerti</button></div>
+  </div>
+</div>
+
 <!-- ============ LOGIN PAGE ============ -->
 <div id="loginPage">
   <div class="login-card">
     <div class="login-side">
       <div class="brand-center">
         <div class="seal" id="loginSeal"><span class="seal-fallback">SK</span></div>
-        <div class="school-name" id="loginSchoolName">Nama Sekolah Belum Diatur</div>
+        <div class="school-name" id="loginSchoolName">SMA Negeri 1 Baureno</div>
       </div>
       <div>
-        <div class="app-title">SIKAP<br>Sistem Ketidakhadiran &amp; Pelanggaran Siswa</div>
-        <div class="app-sub">Pencatatan kehadiran dan pembinaan disiplin siswa secara terpusat — rekap otomatis, ekspor laporan, dan notifikasi WhatsApp ke orang tua.</div>
+        <div class="app-title">SIMBA<br>Sistem Informasi Manajemen SMAN 1 Baureno</div>
+        <div class="app-sub">Satu pintu layanan digital SMA Negeri 1 Baureno — profil, persuratan, hingga pembinaan disiplin siswa, dengan menu yang menyesuaikan peran Anda.</div>
       </div>
-      <div class="tagline">Aplikasi Internal Sekolah</div>
+      <div class="tagline">SMA Negeri 1 Baureno</div>
     </div>
     <div class="login-form-wrap">
       <h2>Masuk ke Akun Anda</h2>
       <div class="hint">Silakan pilih peran dan masukkan kredensial Anda.</div>
       <div class="login-error" id="loginError"></div>
-      <div class="role-toggle">
-        <button type="button" class="active" id="roleBtnAdmin" onclick="setLoginRole('admin')">Login Admin</button>
-        <button type="button" id="roleBtnUser" onclick="setLoginRole('user')">Login User</button>
+      <div class="field">
+        <label>Masuk Sebagai</label>
+        <select id="loginRoleSel" onchange="setLoginRole(this.value)">
+          <option value="admin">Administrator</option>
+          <option value="kepsek">Kepala Sekolah</option>
+          <option value="wakasek">Wakil Kepala Sekolah</option>
+          <option value="tu">Staff Tata Usaha</option>
+          <option value="mapel">Guru Mata Pelajaran</option>
+          <option value="bk">Guru BK</option>
+          <option value="siswa">Siswa</option>
+        </select>
       </div>
       <form onsubmit="return doLogin(event)">
         <div class="field">
@@ -567,8 +617,8 @@ a{color:var(--navy-700);}
         <button class="btn-primary" type="submit">Masuk</button>
       </form>
       <div class="login-demo">
-        <b>Akun demo</b> — Admin: <span class="mono">admin / admin123</span><br>
-        User: <span class="mono">user1 / user123</span>
+        <b>Akun demo</b> — Administrator: <span class="mono">admin / admin123</span><br>
+        Guru BK: <span class="mono">user1 / user123</span>
       </div>
     </div>
   </div>
@@ -581,7 +631,7 @@ a{color:var(--navy-700);}
   <div class="sidebar no-print">
     <div class="brandbox">
       <div class="logo-mini" id="sbLogo"><span class="seal-fallback" style="font-size:15px;">SK</span></div>
-      <div class="txt"><b id="sbSchoolName">SIKAP</b><span id="sbSchoolSub">Sistem Ketidakhadiran &amp; Pelanggaran</span></div>
+      <div class="txt"><b id="sbSchoolName">SIMBA</b><span id="sbSchoolSub">Sistem Informasi Manajemen</span></div>
     </div>
     <div id="navContainer"></div>
     <div class="sidebar-foot">
@@ -598,6 +648,32 @@ a{color:var(--navy-700);}
 
   <!-- MAIN -->
   <div class="main">
+
+    <!-- BERANDA SIMBA -->
+    <section class="page" id="page-home">
+      <div class="hero">
+        <div><div class="hero-sub">SIMBA · SMA Negeri 1 Baureno</div><h1 id="homeHello">Selamat datang</h1><div class="desc">Pilih menu di bawah untuk mulai bekerja.</div></div>
+        <span class="badge-role" id="homeRole">-</span>
+      </div>
+      <div class="menu-grid" id="homeMenus"></div>
+    </section>
+
+    <!-- PROFIL USER -->
+    <section class="page" id="page-profiluser">
+      <div class="topbar"><div><h1>Profil User</h1><div class="desc">Data akun Anda. Username dan peran hanya dapat diubah oleh Administrator.</div></div></div>
+      <div class="card" style="max-width:720px;">
+        <div class="pu-head"><div class="pu-av" id="pu_avatar">A</div><div><div style="font-weight:800;font-size:16px;" id="pu_title">Informasi Akun</div><div class="helptext">Kosongkan kata sandi jika tidak ingin mengubahnya.</div></div></div>
+        <div class="form-grid" style="grid-template-columns:repeat(2,1fr);">
+          <div class="field"><label>Nama Lengkap</label><input id="pu_nama"></div>
+          <div class="field"><label>Peran</label><input id="pu_role" disabled></div>
+          <div class="field"><label>Username</label><input id="pu_username" disabled></div>
+          <div class="field"></div>
+          <div class="field"><label>Kata Sandi Baru</label><input id="pu_password" type="password" autocomplete="new-password"></div>
+          <div class="field"><label>Ulangi Kata Sandi Baru</label><input id="pu_password2" type="password" autocomplete="new-password"></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-dark" onclick="saveProfilUser()">💾 Simpan Perubahan</button></div>
+      </div>
+    </section>
 
     <!-- DASHBOARD -->
     <section class="page" id="page-dashboard">
@@ -929,7 +1005,7 @@ a{color:var(--navy-700);}
             <div class="field"><label>Nama</label><input id="us_nama"></div>
             <div class="field"><label>Username</label><input id="us_username"></div>
             <div class="field"><label>Kata Sandi</label><input id="us_password"></div>
-            <div class="field"><label>Peran</label><select id="us_role"><option value="admin">Admin</option><option value="user">User</option></select></div>
+            <div class="field"><label>Peran</label><select id="us_role"><option value="admin">Administrator</option><option value="kepsek">Kepala Sekolah</option><option value="wakasek">Wakil Kepala Sekolah</option><option value="tu">Staff Tata Usaha</option><option value="mapel">Guru Mata Pelajaran</option><option value="bk">Guru BK</option><option value="siswa">Siswa</option></select></div>
           </div>
           <div class="form-actions"><button class="btn btn-dark" onclick="saveUser()">Simpan</button><button class="btn" onclick="resetUsForm()">Batal</button></div>
         </div>
@@ -1155,11 +1231,10 @@ let loginRole = 'admin';
 let captchaAnswer = 0;
 let currentUser = null;
 
-function setLoginRole(r){
-  loginRole = r;
-  document.getElementById('roleBtnAdmin').classList.toggle('active', r==='admin');
-  document.getElementById('roleBtnUser').classList.toggle('active', r==='user');
-}
+const ROLE_LABEL = {admin:'Administrator', kepsek:'Kepala Sekolah', wakasek:'Wakil Kepala Sekolah', tu:'Staff Tata Usaha', mapel:'Guru Mata Pelajaran', bk:'Guru BK', siswa:'Siswa'};
+function normRole(r){ return r==='user' ? 'bk' : r; } /* akun lama "user" dianggap Guru BK */
+function roleLabel(r){ return ROLE_LABEL[normRole(r)] || r; }
+function setLoginRole(r){ loginRole = r; }
 function generateCaptcha(){
   const a = Math.floor(Math.random()*20)+1, b = Math.floor(Math.random()*20)+1;
   captchaAnswer = a+b;
@@ -1174,7 +1249,7 @@ function togglePasswordVisibility(){
 }
 function refreshLoginBranding(){
   const p = DB.get('profile', {});
-  document.getElementById('loginSchoolName').textContent = p.nama ? p.nama : 'Nama Sekolah Belum Diatur';
+  document.getElementById('loginSchoolName').textContent = p.nama ? p.nama : 'SMA Negeri 1 Baureno';
   const seal = document.getElementById('loginSeal');
   seal.innerHTML = p.logo ? '<img src="'+p.logo+'">' : '<span class="seal-fallback">SK</span>';
 }
@@ -1192,7 +1267,7 @@ function doLogin(e){
   const uname = document.getElementById('loginUsername').value.trim();
   const pass = document.getElementById('loginPassword').value;
   const users = DB.get('users', []);
-  const found = users.find(u => u.username === uname && u.password === pass && u.role === loginRole);
+  const found = users.find(u => u.username === uname && u.password === pass && normRole(u.role) === loginRole);
   if(!found){
     errBox.textContent = 'Username, kata sandi, atau peran tidak sesuai.';
     errBox.style.display='block';
@@ -1218,7 +1293,7 @@ function logout(){
 ========================================================= */
 const NAV_ADMIN = [
   {group:'Utama', items:[['dashboard','🏠','Dasbor']]},
-  {group:'Pengaturan', items:[['profil','🏫','Profil Sekolah'],['tahun','📅','Tahun Pelajaran'],['users','🔐','Manajemen Akun']]},
+  {group:'Pengaturan', items:[['tahun','📅','Tahun Pelajaran']]},
   {group:'Data Induk', items:[['guru','👨‍🏫','Data Guru'],['rombel','🏷️','Rombel & Wali Kelas'],['siswa','🎓','Data Siswa']]},
   {group:'Master Kode', items:[['kodeabsen','📋','Kode Ketidakhadiran'],['kodepelanggaran','⚠️','Kode Pelanggaran']]},
   {group:'Transaksi', items:[['inputabsensi','✅','Input Ketidakhadiran'],['inputpelanggaran','🚫','Input Pelanggaran']]},
@@ -1230,23 +1305,85 @@ const NAV_USER = [
   {group:'Transaksi', items:[['inputabsensi','✅','Input Ketidakhadiran'],['inputpelanggaran','🚫','Input Pelanggaran']]},
   {group:'Laporan', items:[['rekap','📁','Rekap Ketidakhadiran & Pelanggaran']]}
 ];
-let currentPage = 'dashboard';
+let currentPage = 'home';
+let currentModule = 'home';
+const MENUS = {
+  profiluser:{icon:'👤',label:'PROFIL USER',desc:'Lihat dan ubah data akun serta kata sandi Anda.',ready:true},
+  profilsekolah:{icon:'🏫',label:'PROFIL SEKOLAH',desc:'Identitas, logo, dan kontak sekolah.',ready:true},
+  persuratan:{icon:'✉️',label:'PERSURATAN',desc:'Surat masuk, surat keluar, dan arsip.',ready:false},
+  pelanggaran:{icon:'⚠️',label:'PELANGGARAN SISWA',desc:'Pencatatan ketidakhadiran & pelanggaran siswa.',ready:true}
+};
+const ROLE_MENUS = {
+  admin:['profiluser','profilsekolah','persuratan','pelanggaran'],
+  kepsek:['profiluser','persuratan'], wakasek:['profiluser','persuratan'], mapel:['profiluser','persuratan'],
+  bk:['profiluser','persuratan','pelanggaran'], tu:['profiluser','persuratan'], siswa:['profiluser','persuratan']
+};
+function allowedMenus(){ return ROLE_MENUS[normRole(currentUser.role)] || ['profiluser']; }
+function moduleNav(){
+  if(currentModule==='pelanggaran') return normRole(currentUser.role)==='admin' ? NAV_ADMIN : NAV_USER;
+  if(currentModule==='profilsekolah') return [{group:'Profil Sekolah', items:[['profil','🏫','Profil Sekolah']]}];
+  if(currentModule==='profiluser'){
+    const it=[['profiluser','👤','Profil Saya']];
+    if(normRole(currentUser.role)==='admin') it.push(['users','🔐','Manajemen Akun']);
+    return [{group:'Profil User', items:it}];
+  }
+  return [];
+}
 function buildNav(){
-  const nav = currentUser.role==='admin' ? NAV_ADMIN : NAV_USER;
   const c = document.getElementById('navContainer');
   c.innerHTML='';
-  nav.forEach(grp=>{
-    const gl = document.createElement('div'); gl.className='navgroup-label'; gl.textContent=grp.group;
-    c.appendChild(gl);
-    grp.items.forEach(([id,ic,label])=>{
-      const b = document.createElement('button');
-      b.className='navbtn'+(id===currentPage?' active':'');
-      b.innerHTML = '<span class="ic">'+ic+'</span><span>'+label+'</span>';
-      b.onclick = ()=>navigate(id);
-      b.dataset.nav = id;
-      c.appendChild(b);
-    });
+  const addBtn=(id,ic,label,fn)=>{
+    const b=document.createElement('button');
+    b.className='navbtn'+(id===currentPage?' active':'');
+    b.innerHTML='<span class="ic">'+ic+'</span><span>'+label+'</span>';
+    b.onclick=fn; b.dataset.nav=id; c.appendChild(b);
+  };
+  const addLabel=t=>{ const gl=document.createElement('div'); gl.className='navgroup-label'; gl.textContent=t; c.appendChild(gl); };
+  addLabel(currentModule==='home'?'Menu Utama':'SIMBA');
+  addBtn('home','🏠',currentModule==='home'?'Beranda':'← Beranda SIMBA',goHome);
+  moduleNav().forEach(grp=>{
+    addLabel(grp.group);
+    grp.items.forEach(([id,ic,label])=>addBtn(id,ic,label,()=>navigate(id)));
   });
+}
+function goHome(){ currentModule='home'; currentPage='home'; buildNav(); navigate('home'); }
+function openModule(key){
+  const m = MENUS[key]; if(!m) return;
+  if(!m.ready){ document.getElementById('readyTitle').textContent=m.label; document.getElementById('readyModalBg').classList.add('show'); return; }
+  currentModule = key;
+  const first = {pelanggaran:'dashboard', profilsekolah:'profil', profiluser:'profiluser'}[key];
+  currentPage = first; buildNav(); navigate(first);
+}
+function closeReady(){ document.getElementById('readyModalBg').classList.remove('show'); }
+function renderHome(){
+  document.getElementById('homeHello').textContent = 'Selamat datang, '+currentUser.nama;
+  document.getElementById('homeRole').textContent = roleLabel(currentUser.role).toUpperCase();
+  document.getElementById('homeMenus').innerHTML = allowedMenus().map(k=>{
+    const m=MENUS[k];
+    return '<button class="menu-card'+(m.ready?'':' soon')+'" onclick="openModule(\''+k+'\')">'+
+      '<div class="mc-ic">'+m.icon+'</div><div class="mc-t">'+m.label+'</div><div class="mc-d">'+m.desc+'</div>'+
+      (m.ready?'<span class="mc-go">Buka →</span>':'<span class="mc-badge">BELUM READY</span>')+'</button>';
+  }).join('');
+}
+function renderProfilUser(){
+  document.getElementById('pu_avatar').textContent = currentUser.nama.charAt(0).toUpperCase();
+  document.getElementById('pu_nama').value = currentUser.nama;
+  document.getElementById('pu_username').value = currentUser.username;
+  document.getElementById('pu_role').value = roleLabel(currentUser.role);
+  document.getElementById('pu_password').value = ''; document.getElementById('pu_password2').value = '';
+}
+function saveProfilUser(){
+  const nama = document.getElementById('pu_nama').value.trim();
+  const p1 = document.getElementById('pu_password').value, p2 = document.getElementById('pu_password2').value;
+  if(!nama){ toast('Nama tidak boleh kosong.','err'); return; }
+  if(p1 && p1!==p2){ toast('Konfirmasi kata sandi tidak sama.','err'); return; }
+  const pass = p1 || currentUser.password;
+  DB.set('users', DB.get('users',[]).map(u=>u.id===currentUser.id?{...u,nama,password:pass}:u));
+  currentUser = {...currentUser, nama, password:pass};
+  sessionStorage.setItem('sikap_session', JSON.stringify(currentUser));
+  document.getElementById('ucName').textContent = nama;
+  document.getElementById('ucAvatar').textContent = nama.charAt(0).toUpperCase();
+  renderProfilUser(); toast('Profil berhasil diperbarui.','ok');
 }
 function navigate(pageId){
   currentPage = pageId;
@@ -1257,6 +1394,8 @@ function navigate(pageId){
   renderPageContent(pageId);
 }
 function renderPageContent(pageId){
+  if(pageId==='home') renderHome();
+  if(pageId==='profiluser') renderProfilUser();
   if(pageId==='dashboard') renderDashboard();
   if(pageId==='profil') renderProfilForm();
   if(pageId==='tahun') renderTaTable();
@@ -1276,15 +1415,16 @@ function enterApp(){
   document.getElementById('loginPage').style.display='none';
   document.getElementById('appPage').style.display='block';
   document.getElementById('ucName').textContent = currentUser.nama;
-  document.getElementById('ucRole').textContent = currentUser.role==='admin'?'Administrator':'User Input';
+  document.getElementById('ucRole').textContent = roleLabel(currentUser.role);
   document.getElementById('ucAvatar').textContent = currentUser.nama.charAt(0).toUpperCase();
+  currentModule='home'; currentPage='home';
   buildNav();
   applyBranding();
-  navigate('dashboard');
+  navigate('home');
 }
 function applyBranding(){
   const p = DB.get('profile', {});
-  document.getElementById('sbSchoolName').textContent = p.nama || 'SIKAP';
+  document.getElementById('sbSchoolName').textContent = p.nama || 'SIMBA';
   const logoMini = document.getElementById('sbLogo');
   logoMini.innerHTML = p.logo ? '<img src="'+p.logo+'">' : '<span class="seal-fallback" style="font-size:15px;">SK</span>';
 }
@@ -1337,7 +1477,7 @@ function closeAnyEditModal(){
    DASHBOARD
 ========================================================= */
 function renderDashboard(){
-  document.getElementById('dashRoleBadge').textContent = currentUser.role==='admin'?'ADMIN':'USER';
+  document.getElementById('dashRoleBadge').textContent = roleLabel(currentUser.role).toUpperCase();
   const siswa = DB.get('siswa', []);
   const absensi = DB.get('absensi', []);
   const pelanggaran = DB.get('pelanggaran', []);
@@ -2594,7 +2734,7 @@ let editUsId = null;
 function renderUsTable(){
   const list = DB.get('users', []);
   document.getElementById('usTable').innerHTML = list.length ? list.map(u=>
-    '<tr><td>'+u.nama+'</td><td>'+u.username+'</td><td><span class="pill '+(u.role==='admin'?'pill-blue':'pill-gray')+'">'+(u.role==='admin'?'Admin':'User')+'</span></td>'+
+    '<tr><td>'+u.nama+'</td><td>'+u.username+'</td><td><span class="pill '+(u.role==='admin'?'pill-blue':'pill-gray')+'">'+roleLabel(u.role)+'</span></td>'+
     '<td><button class="btn btn-sm" onclick="editUs(\''+u.id+'\')">Ubah</button> <button class="btn btn-sm btn-red" onclick="deleteUs(\''+u.id+'\')">Hapus</button></td></tr>'
   ).join('') : '<tr class="empty-row"><td colspan="4">Belum ada akun</td></tr>';
 }
@@ -2611,7 +2751,7 @@ function saveUser(){
 function editUs(id){
   const u = DB.get('users',[]).find(x=>x.id===id); if(!u) return;
   editUsId=id; document.getElementById('us_nama').value=u.nama; document.getElementById('us_username').value=u.username;
-  document.getElementById('us_password').value=u.password; document.getElementById('us_role').value=u.role;
+  document.getElementById('us_password').value=u.password; document.getElementById('us_role').value=normRole(u.role);
   document.getElementById('usFormTitle').textContent='Ubah Akun';
   openEditModal('#page-users .form-panel', resetUsForm);
 }
