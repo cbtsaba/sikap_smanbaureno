@@ -585,6 +585,15 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
 /* hiasan tidak boleh menutupi tombol */
 .hero::after,.menu-card::after,.stat::after,.login-side::before,.login-side::after,#loginPage::before,#loginPage::after{pointer-events:none;}
 .hero-right{position:relative;z-index:2;}
+
+/* ---------- Logo kop surat ---------- */
+.kop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:start;}
+.kop-up{display:flex;gap:14px;align-items:center;margin:4px 0 14px;flex-wrap:wrap;}
+.kop-prev{width:130px;height:96px;border:2px dashed #b9d6d6;border-radius:12px;background:#fafdfd;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.kop-prev img{max-width:100%;max-height:100%;object-fit:contain;}
+.kop-btns{display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
+.lt-full{width:100%;display:block;margin-bottom:8px;}
+.pill-blue{background:var(--navy-100);color:var(--navy-800);}
 </style>
 </head>
 <body>
@@ -723,42 +732,60 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
 
     <!-- ===== PERSURATAN ===== -->
     <section class="page" id="page-sr_template">
-      <div class="topbar"><div><h1>Template Surat</h1><div class="desc">Atur kop surat, isi surat, tanda tangan, dan format nomor. Pratinjau langsung tampil di sebelah kanan.</div></div></div>
+      <div class="topbar"><div><h1>Template Surat</h1><div class="desc">Buat tipe surat baru lalu simpan sebagai template bernama. Anda bisa memiliki banyak template untuk tiap jenis surat.</div></div></div>
       <div class="grid g2" style="align-items:start;">
-        <div class="card" oninput="srPreview()">
-          <h3>Kop Surat</h3>
-          <div class="field"><label>Baris 1 (Instansi induk)</label><input id="st_kop1" placeholder="PEMERINTAH PROVINSI JAWA TIMUR"></div>
-          <div class="field"><label>Baris 2 (Dinas)</label><input id="st_kop2" placeholder="DINAS PENDIDIKAN"></div>
-          <div class="field"><label>Baris 3 (Nama sekolah)</label><input id="st_kop3"></div>
-          <div class="field"><label>Alamat</label><textarea id="st_alamat" rows="2"></textarea></div>
-          <div class="field"><label>Kontak (telepon, email, web)</label><input id="st_kontak"></div>
-          <div class="check-row"><input type="checkbox" id="st_logo" checked><label for="st_logo">Tampilkan logo sekolah (dari Profil Sekolah)</label></div>
-          <h3 style="margin-top:22px;">Format Nomor Surat</h3>
-          <div class="form-grid" style="grid-template-columns:2fr 1fr;">
-            <div class="field"><label>Template / akhiran nomor</label><input id="st_akhiran" placeholder="SMAN1.BRN/2026"><div class="helptext">Nomor lengkap: &lt;kode&gt;/&lt;nomor urut&gt;/&lt;template&gt;</div></div>
-            <div class="field"><label>Digit nomor urut</label><select id="st_digit"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></div>
-          </div>
+        <div class="card" oninput="srPreview()" onchange="srPreview()">
+          <h3 id="tpFormTitle">Buat Template Surat Baru</h3>
+          <div class="field"><label>Tipe Surat</label><input id="tp_tipe" list="tp_tipeList" placeholder="Ketik tipe surat baru atau pilih yang sudah ada" autocomplete="off"><datalist id="tp_tipeList"></datalist><div class="helptext">Contoh: Surat Keterangan, Surat Undangan, Surat Tugas.</div></div>
+          <div class="field"><label>Kop Surat</label><select id="tp_kop"></select><div class="helptext">Kop diatur di menu <b>Logo Kop Surat</b>.</div></div>
           <h3 style="margin-top:22px;">Isi Surat</h3>
-          <div class="field"><label>Salam pembuka</label><input id="st_pembuka" placeholder="Dengan hormat,"></div>
-          <div class="field"><label>Isi surat (contoh / baku)</label><textarea id="st_isi" rows="4"></textarea></div>
-          <div class="field"><label>Kalimat penutup</label><textarea id="st_penutup" rows="2" placeholder="Demikian surat ini kami sampaikan. Atas perhatiannya kami ucapkan terima kasih."></textarea></div>
-          <div class="field"><label>Jenis huruf</label><select id="st_font"><option>Times New Roman</option><option>Arial</option><option>Bookman Old Style</option></select></div>
+          <div class="field"><label>Salam pembuka</label><input id="tp_pembuka"></div>
+          <div class="field"><label>Isi surat (baku)</label><textarea id="tp_isi" rows="5"></textarea></div>
+          <div class="field"><label>Kalimat penutup</label><textarea id="tp_penutup" rows="2"></textarea></div>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;"><div class="field"><label>Ukuran kertas</label><select id="tp_kertas"><option value="A4">A4 (210 × 297 mm)</option><option value="F4">F4 / Folio (215 × 330 mm)</option><option value="Letter">Letter (216 × 279 mm)</option><option value="Legal">Legal (216 × 356 mm)</option></select></div><div class="field"><label>Jenis huruf</label><select id="tp_font"><option>Times New Roman</option><option>Arial</option><option>Bookman Old Style</option></select></div></div>
           <h3 style="margin-top:22px;">Tanda Tangan</h3>
           <div class="form-grid" style="grid-template-columns:1fr 1fr;">
-            <div class="field"><label>Kota penandatanganan</label><input id="st_kota" placeholder="Bojonegoro"></div>
-            <div class="field"><label>Jabatan</label><input id="st_jabatan" placeholder="Kepala Sekolah"></div>
-            <div class="field"><label>Nama penandatangan</label><input id="st_nama"></div>
-            <div class="field"><label>NIP</label><input id="st_nip"></div>
+            <div class="field"><label>Kota penandatanganan</label><input id="tp_kota" placeholder="Bojonegoro"></div>
+            <div class="field"><label>Jabatan</label><input id="tp_jabatan"></div>
+            <div class="field"><label>Nama penandatangan</label><input id="tp_ttdnama"></div>
+            <div class="field"><label>NIP</label><input id="tp_nip"></div>
           </div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr;">
             <div class="field"><label>Gambar tanda tangan (opsional)</label><div class="filebox"><input type="file" accept="image/*" onchange="srImg(this,'ttd')"><div class="helptext">PNG transparan, maks 300KB.</div></div></div>
             <div class="field"><label>Gambar stempel (opsional)</label><div class="filebox"><input type="file" accept="image/*" onchange="srImg(this,'stempel')"><div class="helptext">PNG transparan, maks 300KB.</div></div></div>
           </div>
-          <div class="field"><label>Tembusan (satu per baris, opsional)</label><textarea id="st_tembusan" rows="2"></textarea></div>
-          <div class="form-actions"><button class="btn btn-dark" onclick="saveSrTemplate()">💾 Simpan Template</button></div>
+          <div class="field"><label>Tembusan (satu per baris, opsional)</label><textarea id="tp_tembusan" rows="2"></textarea></div>
+          <div class="form-panel" style="margin-top:18px;">
+            <h4>Simpan Template</h4>
+            <div class="field"><label>Nama Template Surat</label><input id="tp_nm" placeholder="Contoh: Surat Keterangan Aktif Sekolah"></div>
+            <div class="form-actions"><button class="btn btn-dark" id="tpSaveBtn" onclick="saveSrTemplate()">💾 Simpan Template Surat</button><button class="btn" id="tpCancelBtn" style="display:none;" onclick="newSrTemplate()">Batal / Template Baru</button></div>
+          </div>
         </div>
-        <div class="card"><h3>Pratinjau Surat</h3><div class="letter-wrap"><div class="letter" id="st_preview"></div></div></div>
+        <div class="card"><h3>Pratinjau Surat</h3><div class="helptext" id="st_kertasInfo"></div><div class="letter-wrap"><div class="letter" id="st_preview"></div></div></div>
       </div>
+      <div class="card" style="margin-top:18px;">
+        <h3>Daftar Template Surat</h3>
+        <div class="table-wrap"><table><thead><tr><th style="width:50px">No.</th><th>Nama Template</th><th>Tipe Surat</th><th>Kop Surat</th><th>Kertas</th><th></th></tr></thead><tbody id="srTplTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-sr_tplno">
+      <div class="topbar"><div><h1>Template Nomor Surat</h1><div class="desc">Atur format nomor surat lengkap: &lt;kode surat&gt;/&lt;nomor urut&gt;/&lt;template nomor&gt;.</div></div></div>
+      <div class="card" style="max-width:760px;" oninput="srTplNoPrev()" onchange="srTplNoPrev()">
+        <div class="form-grid" style="grid-template-columns:2fr 1fr;">
+          <div class="field"><label>Template / akhiran nomor</label><input id="tn_akhiran" placeholder="SMAN1.BRN/2026"></div>
+          <div class="field"><label>Digit nomor urut</label><select id="tn_digit"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+        </div>
+        <div class="stat" style="--accent:var(--gold-500);margin-bottom:14px;"><div class="lbl">Contoh surat tunggal (kode 421.3, urut 12)</div><div class="val mono" style="font-size:20px;" id="tn_prev1">-</div></div>
+        <div class="stat" style="--accent:var(--navy-700);margin-bottom:14px;"><div class="lbl">Contoh surat banyak (3 surat)</div><div class="mono" style="font-weight:700;line-height:1.7;" id="tn_prev2">-</div></div>
+        <div class="form-actions"><button class="btn btn-dark" onclick="saveSrTplNo()">💾 Simpan Template Nomor</button></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-sr_kop">
+      <div class="topbar"><div><h1>Logo Kop Surat</h1><div class="desc">Tersedia 3 kotak kop surat. Beri nama, unggah logo, dan isi teks kop untuk masing-masing.</div></div></div>
+      <div class="kop-grid" id="kopSlots"></div>
+      <div class="form-actions" style="margin-top:16px;"><button class="btn btn-dark" onclick="saveSrKop()">💾 Simpan Semua Kop Surat</button></div>
     </section>
 
     <section class="page" id="page-sr_kode">
@@ -1056,9 +1083,8 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
           <h4 id="abFormTitle">Form Ketidakhadiran</h4>
           <div class="form-grid">
             <div class="field"><label>Tanggal</label><input type="date" id="ab_tanggal"></div>
-            <div class="field"><label>Rombel</label><select id="ab_rombel" onchange="document.getElementById('ab_siswaSearch').value='';fillSiswaSelect('ab_siswa', this.value)"></select></div>
+            <div class="field"><label>Rombel</label><select id="ab_rombel" onchange="fillSiswaSelect('ab_siswa', this.value)"></select></div>
             <div class="field"><label>Siswa</label>
-              <input id="ab_siswaSearch" placeholder="🔎 Cari nama / NIS siswa..." style="margin-bottom:6px;" oninput="fillSiswaSelect('ab_siswa', document.getElementById('ab_rombel').value, this.value)">
               <select id="ab_siswa"></select>
             </div>
             <div class="field"><label>Status</label><select id="ab_kode"></select></div>
@@ -1083,9 +1109,8 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
           <h4 id="plFormTitle">Form Pelanggaran</h4>
           <div class="form-grid">
             <div class="field"><label>Tanggal</label><input type="date" id="pl_tanggal"></div>
-            <div class="field"><label>Rombel</label><select id="pl_rombel" onchange="document.getElementById('pl_siswaSearch').value='';fillSiswaSelect('pl_siswa', this.value)"></select></div>
+            <div class="field"><label>Rombel</label><select id="pl_rombel" onchange="fillSiswaSelect('pl_siswa', this.value)"></select></div>
             <div class="field"><label>Siswa</label>
-              <input id="pl_siswaSearch" placeholder="🔎 Cari nama / NIS siswa..." style="margin-bottom:6px;" oninput="fillSiswaSelect('pl_siswa', document.getElementById('pl_rombel').value, this.value)">
               <select id="pl_siswa"></select>
             </div>
             <div class="field"><label>Jenis Pelanggaran</label><select id="pl_kode" onchange="updatePoinPreview()"></select></div>
@@ -1160,7 +1185,7 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
 
     <!-- USERS -->
     <section class="page" id="page-users">
-      <div class="topbar"><div><h1>Manajemen Akun</h1><div class="desc">Kelola akun login Admin dan User.</div></div></div>
+      <div class="topbar"><div><h1>Manajemen Akun</h1><div class="desc">Kelola akun login seluruh pengguna SIMBA, satu per satu atau unggah massal dari Excel/CSV.</div></div></div>
       <div class="card">
         <div class="form-panel">
           <h4 id="usFormTitle">Tambah Akun</h4>
@@ -1171,6 +1196,11 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
             <div class="field"><label>Peran</label><select id="us_role"><option value="admin">Administrator</option><option value="kepsek">Kepala Sekolah</option><option value="wakasek">Wakil Kepala Sekolah</option><option value="tu">Staff Tata Usaha</option><option value="mapel">Guru Mata Pelajaran</option><option value="bk">Guru BK</option><option value="siswa">Siswa</option></select></div>
           </div>
           <div class="form-actions"><button class="btn btn-dark" onclick="saveUser()">Simpan</button><button class="btn" onclick="resetUsForm()">Batal</button></div>
+        </div>
+        <div class="toolbar">
+          <label class="btn btn-gold" style="cursor:pointer;">⬆️ Unggah Akun (Excel/CSV)<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importUsers(this)"></label>
+          <button class="btn" onclick="downloadUsersTemplate()">⬇️ Unduh Contoh File</button>
+          <span class="helptext">Kolom: <b>Nama</b> | <b>Username</b> | <b>Kata Sandi</b> | <b>Peran</b>. Username yang sudah ada dilewati.</span>
         </div>
         <div class="table-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th></th></tr></thead><tbody id="usTable"></tbody></table></div>
       </div>
@@ -1232,7 +1262,7 @@ const firebaseConfig = {
   appId: "1:510705567670:web:4476d76f9a3730da056317"
 };
 const FB_ROOT = 'sikap_data';
-const DB_KEYS = ['profile','users','tahunAjaran','rombel','guru','siswa','kodeAbsen','kodePelanggaran','absensi','pelanggaran','waLog','waTpl','suratTpl','suratKode','suratCounter','suratLog'];
+const DB_KEYS = ['profile','users','tahunAjaran','rombel','guru','siswa','kodeAbsen','kodePelanggaran','absensi','pelanggaran','waLog','waTpl','suratTpl','suratKode','suratCounter','suratLog','suratKop','suratTpls','suratNo'];
 
 let fbApp = null, fbDb = null;
 let dbCache = {};
@@ -1457,7 +1487,6 @@ function logout(){
 const NAV_ADMIN = [
   {group:'Utama', items:[['dashboard','🏠','Dasbor']]},
   {group:'Pengaturan', items:[['tahun','📅','Tahun Pelajaran']]},
-  {group:'Data Induk', items:[['guru','👨‍🏫','Data Guru'],['rombel','🏷️','Rombel & Wali Kelas'],['siswa','🎓','Data Siswa']]},
   {group:'Master Kode', items:[['kodeabsen','📋','Kode Ketidakhadiran'],['kodepelanggaran','⚠️','Kode Pelanggaran']]},
   {group:'Transaksi', items:[['inputabsensi','✅','Input Ketidakhadiran'],['inputpelanggaran','🚫','Input Pelanggaran']]},
   {group:'Laporan', items:[['rekap','📁','Rekap Ketidakhadiran & Pelanggaran']]},
@@ -1474,11 +1503,12 @@ const MENUS = {
   profiluser:{icon:'👤',label:'PROFIL USER',desc:'Lihat dan ubah data akun serta kata sandi Anda.',ready:true},
   profilsekolah:{icon:'🏫',label:'PROFIL SEKOLAH',desc:'Identitas, logo, dan kontak sekolah.',ready:true},
   persuratan:{icon:'✉️',label:'PERSURATAN',desc:'Template surat, kode surat, dan penomoran surat keluar.',ready:true},
+  datamaster:{icon:'🗂️',label:'DATA MASTER',desc:'Data guru, rombel & wali kelas, dan data siswa (khusus Administrator).',ready:true},
   manajemenuser:{icon:'🔐',label:'MANAJEMEN USER',desc:'Kelola akun dan peran seluruh pengguna (khusus Administrator).',ready:true},
   pelanggaran:{icon:'⚠️',label:'PELANGGARAN SISWA',desc:'Pencatatan ketidakhadiran & pelanggaran siswa.',ready:true}
 };
 const ROLE_MENUS = {
-  admin:['profiluser','manajemenuser','profilsekolah','persuratan','pelanggaran'],
+  admin:['profiluser','manajemenuser','datamaster','profilsekolah','persuratan','pelanggaran'],
   kepsek:['profiluser','persuratan'], wakasek:['profiluser','persuratan'], mapel:['profiluser','persuratan'],
   bk:['profiluser','persuratan','pelanggaran'], tu:['profiluser','persuratan'], siswa:['profiluser','persuratan']
 };
@@ -1486,12 +1516,13 @@ function allowedMenus(){ return ROLE_MENUS[normRole(currentUser.role)] || ['prof
 function moduleNav(){
   if(currentModule==='pelanggaran') return normRole(currentUser.role)==='admin' ? NAV_ADMIN : NAV_USER;
   if(currentModule==='persuratan') return normRole(currentUser.role)==='admin'
-    ? [{group:'Persuratan', items:[['sr_template','📝','Template Surat'],['sr_kode','🔖','Kode Persuratan'],['sr_nomor','🔢','Nomor Urut Surat'],['sr_rekap','📁','Rekap Surat Keluar']]}]
+    ? [{group:'Persuratan', items:[['sr_template','📝','Template Surat'],['sr_tplno','🔢','Template Nomor Surat'],['sr_kop','🖼️','Logo Kop Surat'],['sr_kode','🔖','Kode Persuratan'],['sr_nomor','🔢','Nomor Urut Surat'],['sr_rekap','📁','Rekap Surat Keluar']]}]
     : [{group:'Persuratan', items:[['sr_ajukan','📨','Pengajuan Nomor Surat']]}];
   if(currentModule==='profilsekolah') return [{group:'Profil Sekolah', items:[['profil','🏫','Profil Sekolah']]}];
   if(currentModule==='profiluser'){
     return [{group:'Profil User', items:[['profiluser','👤','Profil Saya']]}];
   }
+  if(currentModule==='datamaster') return [{group:'Data Master', items:[['guru','👨‍🏫','Data Guru'],['rombel','🏷️','Rombel & Wali Kelas'],['siswa','🎓','Data Siswa']]}];
   if(currentModule==='manajemenuser') return [{group:'Manajemen User', items:[['users','🔐','Manajemen Akun']]}];
   return [];
 }
@@ -1519,7 +1550,7 @@ function openModule(key){
   if(!m.ready){ document.getElementById('readyTitle').textContent=m.label; document.getElementById('readyModalBg').classList.add('show'); return; }
   if(!allowedMenus().includes(key)){ toast('Anda tidak memiliki akses ke menu ini.','err'); return; }
   currentModule = key;
-  const first = {pelanggaran:'dashboard', profilsekolah:'profil', profiluser:'profiluser', manajemenuser:'users', persuratan:(normRole(currentUser.role)==='admin'?'sr_template':'sr_ajukan')}[key];
+  const first = {pelanggaran:'dashboard', profilsekolah:'profil', profiluser:'profiluser', manajemenuser:'users', datamaster:'guru', persuratan:(normRole(currentUser.role)==='admin'?'sr_template':'sr_ajukan')}[key];
   currentPage = first; buildNav(); navigate(first);
 }
 function closeReady(){ document.getElementById('readyModalBg').classList.remove('show'); }
@@ -1554,6 +1585,8 @@ function saveProfilUser(){
   renderProfilUser(); toast('Profil berhasil diperbarui.','ok');
 }
 function navigate(pageId){
+  const pm={guru:'datamaster',rombel:'datamaster',siswa:'datamaster'}[pageId];
+  if(pm && currentModule!=='home' && currentModule!==pm){ currentModule=pm; buildNav(); }
   currentPage = pageId;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   const el = document.getElementById('page-'+pageId);
@@ -1564,6 +1597,8 @@ function navigate(pageId){
 function renderPageContent(pageId){
   if(pageId==='home') renderHome();
   if(pageId==='sr_template') renderSrTemplate();
+  if(pageId==='sr_tplno') renderSrTplNo();
+  if(pageId==='sr_kop') renderSrKop();
   if(pageId==='sr_kode') renderSrKode();
   if(pageId==='sr_nomor') renderSrNomor();
   if(pageId==='sr_rekap') renderSrRekap();
@@ -2253,7 +2288,6 @@ function fillSiswaSelect(selectId, rombelId, query){
 function initInputAbsensi(){
   editAbId = null;
   document.getElementById('ab_tanggal').value = todayStr();
-  document.getElementById('ab_siswaSearch').value = '';
   fillRombelSelect('ab_rombel'); fillSiswaSelect('ab_siswa','');
   const kaSel = document.getElementById('ab_kode');
   kaSel.innerHTML = DB.get('kodeAbsen',[]).map(k=>'<option value="'+k.id+'">'+k.kode+' - '+k.ket+'</option>').join('');
@@ -2305,7 +2339,6 @@ function editAb(id){
   fillRombelSelect('ab_rombel');
   document.getElementById('ab_tanggal').value = a.tanggal;
   document.getElementById('ab_rombel').value = s ? (s.rombelId||'') : '';
-  document.getElementById('ab_siswaSearch').value = '';
   fillSiswaSelect('ab_siswa', s ? s.rombelId : '');
   document.getElementById('ab_siswa').value = a.siswaId;
   document.getElementById('ab_kode').value = a.kodeAbsenId;
@@ -2318,7 +2351,6 @@ function editAb(id){
 function resetAbForm(){
   editAbId = null;
   document.getElementById('ab_tanggal').value = todayStr();
-  document.getElementById('ab_siswaSearch').value = '';
   fillRombelSelect('ab_rombel'); document.getElementById('ab_rombel').value='';
   fillSiswaSelect('ab_siswa','');
   document.getElementById('ab_ket').value='';
@@ -2339,7 +2371,6 @@ function deleteAbsensi(id){
 function initInputPelanggaran(){
   editPlId = null;
   document.getElementById('pl_tanggal').value = todayStr();
-  document.getElementById('pl_siswaSearch').value='';
   fillRombelSelect('pl_rombel'); fillSiswaSelect('pl_siswa','');
   const kpSel = document.getElementById('pl_kode');
   kpSel.innerHTML = DB.get('kodePelanggaran',[]).map(k=>'<option value="'+k.id+'" data-poin="'+k.poin+'">'+k.kode+' - '+k.nama+' ('+k.kategori+')</option>').join('');
@@ -2398,7 +2429,6 @@ function editPl(id){
   fillRombelSelect('pl_rombel');
   document.getElementById('pl_tanggal').value = p.tanggal;
   document.getElementById('pl_rombel').value = s ? (s.rombelId||'') : '';
-  document.getElementById('pl_siswaSearch').value = '';
   fillSiswaSelect('pl_siswa', s ? s.rombelId : '');
   document.getElementById('pl_siswa').value = p.siswaId;
   document.getElementById('pl_kode').value = p.kodePelanggaranId;
@@ -2413,7 +2443,6 @@ function resetPlForm(){
   editPlId = null;
   document.getElementById('pl_tanggal').value = todayStr();
   fillRombelSelect('pl_rombel'); document.getElementById('pl_rombel').value='';
-  document.getElementById('pl_siswaSearch').value = '';
   fillSiswaSelect('pl_siswa','');
   updatePoinPreview();
   document.getElementById('pl_ket').value='';
@@ -2921,6 +2950,37 @@ function saveUser(){
   DB.set('users', list); resetUsForm(); renderUsTable();
   toast('Akun disimpan.','ok');
 }
+function importUsers(input){
+  const f=input.files[0]; if(!f) return;
+  const rev={}; Object.keys(ROLE_LABEL).forEach(k=>{ rev[k]=k; rev[ROLE_LABEL[k].toLowerCase()]=k; });
+  Object.assign(rev,{user:'bk','guru bk':'bk','guru mapel':'mapel','guru mata pelajaran':'mapel','kepala sekolah':'kepsek','wakil kepala sekolah':'wakasek','wakasek':'wakasek','staff tata usaha':'tu','staf tata usaha':'tu','tata usaha':'tu','administrator':'admin'});
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+      const list=DB.get('users',[]); let add=0, dup=0, bad=0;
+      rows.forEach((row,i)=>{
+        const nama=String(row[0]).trim(), username=String(row[1]).trim(), password=String(row[2]).trim(), role=rev[String(row[3]).trim().toLowerCase()];
+        if(!nama&&!username&&!password) return;
+        if(i===0 && /nama/i.test(nama) && /user/i.test(username)) return;
+        if(!nama||!username||!password||!role){ bad++; return; }
+        if(list.some(u=>u.username===username)){ dup++; return; }
+        list.push({id:uid('u'),nama,username,password,role}); add++;
+      });
+      if(add) DB.set('users',list);
+      renderUsTable();
+      toast(add+' akun ditambahkan'+(dup?', '+dup+' dilewati (username sudah ada)':'')+(bad?', '+bad+' baris tidak valid':'')+'.', add?'ok':'err');
+    }catch(err){ toast('File tidak dapat dibaca.','err'); }
+    input.value='';
+  };
+  r.readAsArrayBuffer(f);
+}
+function downloadUsersTemplate(){
+  const ws=XLSX.utils.aoa_to_sheet([['Nama','Username','Kata Sandi','Peran'],['Budi Santoso, S.Pd','budi.s','budi123','Guru Mata Pelajaran'],['Siti Aminah','siti.a','siti123','Guru BK'],['Andi Pratama','andi.p','andi123','Siswa']]);
+  ws['!cols']=[{wch:30},{wch:18},{wch:16},{wch:26}];
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Akun'); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Peran yang valid']].concat(Object.values(ROLE_LABEL).map(x=>[x]))),'Daftar Peran'); XLSX.writeFile(wb,'Contoh_Unggah_Akun.xlsx');
+}
 function editUs(id){
   const u = DB.get('users',[]).find(x=>x.id===id); if(!u) return;
   editUsId=id; document.getElementById('us_nama').value=u.nama; document.getElementById('us_username').value=u.username;
@@ -2957,42 +3017,129 @@ function srLogWrite(map){
   return Promise.resolve();
 }
 
-/* ---- Template surat ---- */
-const ST_FIELDS=['kop1','kop2','kop3','alamat','kontak','akhiran','digit','pembuka','isi','penutup','font','kota','jabatan','nama','nip','tembusan'];
-function renderSrTemplate(){
+/* ---- Logo kop surat (3 slot) ---- */
+function srKops(){ const a=DB.get('suratKop',[]), arr=Array.isArray(a)?a:Object.values(a), o=[]; for(let i=0;i<3;i++) o.push(arr[i]||{}); return o; }
+function srKopLabel(k,i){ return k.nama || ('Kop Surat '+(i+1)); }
+function srKopPrev(i){ const l=window._kop[i].logo; document.getElementById('kp'+i+'_prev').innerHTML = l?'<img src="'+l+'">':'<span class="helptext">Belum ada logo</span>'; }
+function renderSrKop(){
   if(!isAdminUser()) return;
-  const t=DB.get('suratTpl',{}), p=DB.get('profile',{});
-  const def={kop3:p.nama||'SMA NEGERI 1 BAURENO', alamat:p.alamat||'', kontak:[p.telp,p.email].filter(Boolean).join(' | '), digit:'3', font:'Times New Roman', pembuka:'Dengan hormat,', penutup:'Demikian surat ini kami sampaikan. Atas perhatiannya kami ucapkan terima kasih.', jabatan:'Kepala Sekolah'};
-  ST_FIELDS.forEach(f=>{ document.getElementById('st_'+f).value = (t[f]!==undefined&&t[f]!=='') ? t[f] : (def[f]||''); });
-  document.getElementById('st_logo').checked = t.logo!==false;
-  window._srImg={ttd:t.ttd||'', stempel:t.stempel||''};
-  srPreview();
+  window._kop=srKops().map(k=>({...k}));
+  document.getElementById('kopSlots').innerHTML=[0,1,2].map(i=>
+    '<div class="card kop-slot"><h3>Kop Surat '+(i+1)+'</h3>'+
+    '<div class="field"><label>Nama Kop Surat</label><input id="kp'+i+'_nama" placeholder="Contoh: Kop Resmi Sekolah"></div>'+
+    '<div class="kop-up"><div class="kop-prev" id="kp'+i+'_prev"></div><div class="kop-btns"><label class="btn btn-gold" style="cursor:pointer;">⬆️ Upload Logo<input type="file" accept="image/*" style="display:none" onchange="srKopImg('+i+',this)"></label><button class="btn btn-sm btn-red" onclick="srKopClear('+i+')">Hapus Logo</button><div class="helptext">PNG/JPG, maks 500KB.</div></div></div>'+
+    '<div class="check-row"><input type="checkbox" id="kp'+i+'_penuh"><label for="kp'+i+'_penuh">Gambar adalah kop penuh (tanpa teks kop)</label></div>'+
+    ['kop1:Baris 1 (Instansi induk)','kop2:Baris 2 (Dinas)','kop3:Baris 3 (Nama sekolah)','alamat:Alamat','kontak:Kontak (telepon, email, web)'].map(x=>{const [f,l]=x.split(':'); return '<div class="field"><label>'+l+'</label><input id="kp'+i+'_'+f+'"></div>';}).join('')+'</div>'
+  ).join('');
+  window._kop.forEach((k,i)=>{
+    ['nama','kop1','kop2','kop3','alamat','kontak'].forEach(f=>document.getElementById('kp'+i+'_'+f).value=k[f]||'');
+    document.getElementById('kp'+i+'_penuh').checked=!!k.penuh; srKopPrev(i);
+  });
 }
-function srTplData(){
-  const o={}; ST_FIELDS.forEach(f=>o[f]=document.getElementById('st_'+f).value.trim());
-  o.logo=document.getElementById('st_logo').checked; o.ttd=(window._srImg||{}).ttd||''; o.stempel=(window._srImg||{}).stempel||'';
-  return o;
+function srKopImg(i,input){
+  const f=input.files[0]; if(!f) return;
+  if(f.size>500*1024){ toast('Ukuran gambar maksimal 500KB.','err'); input.value=''; return; }
+  const r=new FileReader(); r.onload=e=>{ window._kop[i].logo=e.target.result; srKopPrev(i); }; r.readAsDataURL(f);
 }
-function saveSrTemplate(){ DB.set('suratTpl', srTplData()); toast('Template surat disimpan.','ok'); }
+function srKopClear(i){ window._kop[i].logo=''; srKopPrev(i); }
+function saveSrKop(){
+  const out=[0,1,2].map(i=>{ const o={logo:window._kop[i].logo||'', penuh:document.getElementById('kp'+i+'_penuh').checked};
+    ['nama','kop1','kop2','kop3','alamat','kontak'].forEach(f=>o[f]=document.getElementById('kp'+i+'_'+f).value.trim()); return o; });
+  DB.set('suratKop',out); toast('Kop surat disimpan.','ok');
+}
+function srKopHtml(k){
+  const p=DB.get('profile',{});
+  if(!k) k={logo:p.logo,kop3:p.nama||'',alamat:p.alamat||'',kontak:[p.telp,p.email].filter(Boolean).join(' | ')};
+  if(k.penuh&&k.logo) return '<img class="lt-full" src="'+k.logo+'">';
+  return '<div class="lt-kop">'+(k.logo?'<img src="'+k.logo+'" class="lt-logo">':'')+'<div class="lt-kop-txt">'+(k.kop1?'<div>'+esc(k.kop1)+'</div>':'')+(k.kop2?'<div>'+esc(k.kop2)+'</div>':'')+'<div class="lt-big">'+esc(k.kop3||'')+'</div><div class="lt-small">'+esc(k.alamat||'')+'</div><div class="lt-small">'+esc(k.kontak||'')+'</div></div></div>';
+}
+
+/* ---- Template nomor surat ---- */
+function srNoCfg(){ const n=DB.get('suratNo',{})||{}, o=DB.get('suratTpl',{})||{}; return {akhiran:n.akhiran!==undefined?n.akhiran:(o.akhiran||''), digit:parseInt(n.digit||o.digit,10)||3}; }
+function renderSrTplNo(){ if(!isAdminUser()) return; const c=srNoCfg(); document.getElementById('tn_akhiran').value=c.akhiran; document.getElementById('tn_digit').value=String(c.digit); srTplNoPrev(); }
+function srTplNoPrev(){
+  const a=document.getElementById('tn_akhiran').value.trim(), d=parseInt(document.getElementById('tn_digit').value,10)||3, tail=a?'/'+a:'';
+  document.getElementById('tn_prev1').textContent='421.3/'+srPad(12,d)+tail;
+  document.getElementById('tn_prev2').innerHTML=[1,2,3].map(i=>'421.3/'+esc(srPad(12,d))+'.'+i+esc(tail)).join('<br>');
+}
+function saveSrTplNo(){ DB.set('suratNo',{akhiran:document.getElementById('tn_akhiran').value.trim(), digit:document.getElementById('tn_digit').value}); toast('Template nomor surat disimpan.','ok'); }
+
+/* ---- Template surat (banyak template, berdasarkan nama) ---- */
+let editTplId=null;
+function srTplList(){ const l=DB.get('suratTpls',[]); return Array.isArray(l)?l:Object.values(l); }
 function srImg(input,key){
   const f=input.files[0]; if(!f) return;
   if(f.size>300*1024){ toast('Ukuran gambar maksimal 300KB.','err'); input.value=''; return; }
   const r=new FileReader(); r.onload=e=>{ window._srImg=window._srImg||{}; window._srImg[key]=e.target.result; srPreview(); }; r.readAsDataURL(f);
 }
+function srTplForm(){
+  const g=id=>document.getElementById(id).value.trim();
+  return {tipe:g('tp_tipe'), kop:document.getElementById('tp_kop').value, pembuka:g('tp_pembuka'), isi:g('tp_isi'), penutup:g('tp_penutup'), font:g('tp_font'),
+    kertas:document.getElementById('tp_kertas').value, kota:g('tp_kota'), jabatan:g('tp_jabatan'), ttdNama:g('tp_ttdnama'), nip:g('tp_nip'), tembusan:g('tp_tembusan'),
+    ttd:(window._srImg||{}).ttd||'', stempel:(window._srImg||{}).stempel||'', nm:g('tp_nm')};
+}
+function srTplFill(t){
+  const m={tp_tipe:'tipe',tp_pembuka:'pembuka',tp_isi:'isi',tp_penutup:'penutup',tp_font:'font',tp_kota:'kota',tp_jabatan:'jabatan',tp_ttdnama:'ttdNama',tp_nip:'nip',tp_tembusan:'tembusan',tp_nm:'nm'};
+  Object.keys(m).forEach(id=>document.getElementById(id).value=t[m[id]]||'');
+  document.getElementById('tp_kop').value=t.kop||'';
+  document.getElementById('tp_kertas').value=t.kertas||'A4';
+  window._srImg={ttd:t.ttd||'',stempel:t.stempel||''};
+}
+function newSrTemplate(){
+  editTplId=null;
+  srTplFill({font:'Times New Roman',pembuka:'Dengan hormat,',penutup:'Demikian surat ini kami sampaikan. Atas perhatiannya kami ucapkan terima kasih.',jabatan:'Kepala Sekolah'});
+  document.getElementById('tpFormTitle').textContent='Buat Template Surat Baru';
+  document.getElementById('tpSaveBtn').textContent='💾 Simpan Template Surat';
+  document.getElementById('tpCancelBtn').style.display='none';
+  srPreview();
+}
+function renderSrTemplate(){
+  if(!isAdminUser()) return;
+  const kops=srKops();
+  document.getElementById('tp_kop').innerHTML='<option value="">Default (dari Profil Sekolah)</option>'+kops.map((k,i)=>(k.nama||k.logo||k.kop3)?'<option value="'+i+'">'+esc(srKopLabel(k,i))+'</option>':'').join('');
+  const l=srTplList();
+  document.getElementById('tp_tipeList').innerHTML=[...new Set(l.map(t=>t.tipe))].map(x=>'<option value="'+esc(x)+'">').join('');
+  document.getElementById('srTplTable').innerHTML=l.length?l.map((t,i)=>{
+    const k=t.kop===''||t.kop==null?null:kops[+t.kop];
+    return '<tr><td>'+(i+1)+'</td><td><b>'+esc(t.nm)+'</b></td><td><span class="pill pill-blue">'+esc(t.tipe)+'</span></td><td>'+esc(k?srKopLabel(k,+t.kop):'Default')+'</td><td>'+esc(t.kertas||'A4')+'</td>'+
+    '<td><button class="btn btn-sm" onclick="editSrTemplate(\''+t.id+'\')">Ubah</button> <button class="btn btn-sm btn-red" onclick="deleteSrTemplate(\''+t.id+'\')">Hapus</button></td></tr>';
+  }).join(''):'<tr class="empty-row"><td colspan="6">Belum ada template surat</td></tr>';
+  newSrTemplate();
+}
+function saveSrTemplate(){
+  const f=srTplForm();
+  if(!f.tipe){ toast('Isi tipe surat terlebih dahulu.','err'); return; }
+  if(!f.nm){ toast('Isi nama template surat.','err'); return; }
+  let l=srTplList();
+  if(l.some(t=>t.nm.toLowerCase()===f.nm.toLowerCase()&&t.id!==editTplId)){ toast('Nama template sudah dipakai, gunakan nama lain.','err'); return; }
+  if(editTplId) l=l.map(t=>t.id===editTplId?{...f,id:editTplId}:t); else l.push({...f,id:uid('tp')});
+  DB.set('suratTpls',l); toast('Template "'+f.nm+'" disimpan.','ok'); renderSrTemplate();
+}
+function editSrTemplate(id){
+  const t=srTplList().find(x=>x.id===id); if(!t) return;
+  editTplId=id; srTplFill(t);
+  document.getElementById('tpFormTitle').textContent='Ubah Template: '+t.nm;
+  document.getElementById('tpSaveBtn').textContent='💾 Perbarui Template Surat';
+  document.getElementById('tpCancelBtn').style.display='';
+  srPreview(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function deleteSrTemplate(id){
+  confirmAction('Hapus Template','Hapus template surat ini?',()=>{ DB.set('suratTpls',srTplList().filter(t=>t.id!==id)); renderSrTemplate(); toast('Template dihapus.','ok'); });
+}
 function srPreview(){
-  const t=srTplData(), p=DB.get('profile',{});
-  const nomor='421.3/'+srPad(1,parseInt(t.digit,10))+(t.akhiran?'/'+t.akhiran:'');
+  const t=srTplForm(), kops=srKops(), k=t.kop===''?null:kops[+t.kop];
+  const nc=srNoCfg(), nomor='421.3/'+srPad(1,nc.digit)+(nc.akhiran?'/'+nc.akhiran:'');
   const tembusan=t.tembusan?'<div style="margin-top:14px;font-size:.9em;"><b>Tembusan:</b><ol style="margin:2px 0 0 18px;padding:0;">'+t.tembusan.split('\n').filter(x=>x.trim()).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>':'';
-  document.getElementById('st_preview').innerHTML=
-   '<div style="font-family:\''+esc(t.font)+'\',serif;">'+
-   '<div class="lt-kop">'+(t.logo&&p.logo?'<img src="'+p.logo+'" class="lt-logo">':'')+
-   '<div class="lt-kop-txt">'+(t.kop1?'<div>'+esc(t.kop1)+'</div>':'')+(t.kop2?'<div>'+esc(t.kop2)+'</div>':'')+'<div class="lt-big">'+esc(t.kop3)+'</div>'+
-   '<div class="lt-small">'+esc(t.alamat)+'</div><div class="lt-small">'+esc(t.kontak)+'</div></div></div>'+
+  const PK={A4:[210,297],F4:[215,330],Letter:[216,279],Legal:[216,356]}[t.kertas]||[210,297];
+  const pv=document.getElementById('st_preview'); pv.style.aspectRatio=PK[0]+' / '+PK[1]; pv.style.minHeight='auto';
+  document.getElementById('st_kertasInfo').textContent='Ukuran kertas: '+t.kertas+' ('+PK[0]+' × '+PK[1]+' mm)';
+  pv.innerHTML=
+   '<div style="font-family:\''+esc(t.font)+'\',serif;">'+srKopHtml(k)+
    '<div class="lt-meta"><div>Nomor : '+esc(nomor)+'</div><div>Hal : (perihal surat)</div></div>'+
    '<div style="margin-top:12px;">'+esc(t.pembuka)+'</div><div style="margin:8px 0;white-space:pre-wrap;text-align:justify;">'+esc(t.isi)+'</div><div style="text-align:justify;">'+esc(t.penutup)+'</div>'+
    '<div class="lt-ttd"><div>'+esc(t.kota)+', '+srFmt(srToday())+'</div><div>'+esc(t.jabatan)+',</div>'+
    '<div class="lt-sign">'+(t.ttd?'<img src="'+t.ttd+'">':'')+(t.stempel?'<img src="'+t.stempel+'" class="lt-stamp">':'')+'</div>'+
-   '<div><b><u>'+esc(t.nama||'Nama Penandatangan')+'</u></b></div><div>'+(t.nip?'NIP. '+esc(t.nip):'')+'</div></div>'+tembusan+'</div>';
+   '<div><b><u>'+esc(t.ttdNama||'Nama Penandatangan')+'</u></b></div><div>'+(t.nip?'NIP. '+esc(t.nip):'')+'</div></div>'+tembusan+'</div>';
 }
 
 /* ---- Kode persuratan ---- */
@@ -3100,7 +3247,7 @@ async function generateSrNomor(){
   if(!n||n<1||n>100||(banyak&&n<2)){ toast('Jumlah surat harus antara 2 dan 100.','err'); return; }
   const btn=document.getElementById('saBtn'); btn.disabled=true;
   try{
-    const tgl=srToday(), year=tgl.slice(0,4), tpl=DB.get('suratTpl',{}), digit=parseInt(tpl.digit,10)||3, akhir=tpl.akhiran||'';
+    const tgl=srToday(), year=tgl.slice(0,4), cfg=srNoCfg(), digit=cfg.digit, akhir=cfg.akhiran;
     let start;
     if(fbDb){
       const res=await fbDb.ref(FB_ROOT+'/suratCounter/'+year).transaction(cur=>(cur||0)+1);
