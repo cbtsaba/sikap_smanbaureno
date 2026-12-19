@@ -539,6 +539,15 @@ a{color:var(--navy-700);}
 .pu-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
 .pu-av{width:60px;height:60px;border-radius:50%;background:var(--grad-gold);color:var(--navy-950);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;box-shadow:0 10px 20px -8px rgba(242,166,90,.9);}
 .field input:disabled{background:#eef3f3;color:#6a8085;cursor:not-allowed;}
+
+/* Beranda tanpa sidebar */
+.shell.nosb{grid-template-columns:1fr;}
+.shell.nosb .sidebar{display:none;}
+.shell.nosb .main{max-width:1100px;margin:0 auto;width:100%;padding-top:34px;}
+.hero-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.hero-out{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3);}
+.hero-out:hover{background:rgba(179,38,30,.9);border-color:transparent;color:#fff;}
+.shell.nosb .menu-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));}
 </style>
 </head>
 <body>
@@ -653,7 +662,7 @@ a{color:var(--navy-700);}
     <section class="page" id="page-home">
       <div class="hero">
         <div><div class="hero-sub">SIMBA · SMA Negeri 1 Baureno</div><h1 id="homeHello">Selamat datang</h1><div class="desc">Pilih menu di bawah untuk mulai bekerja.</div></div>
-        <span class="badge-role" id="homeRole">-</span>
+        <div class="hero-right"><span class="badge-role" id="homeRole">-</span><button class="btn hero-out" onclick="logout()">⏻ Keluar</button></div>
       </div>
       <div class="menu-grid" id="homeMenus"></div>
     </section>
@@ -1311,10 +1320,11 @@ const MENUS = {
   profiluser:{icon:'👤',label:'PROFIL USER',desc:'Lihat dan ubah data akun serta kata sandi Anda.',ready:true},
   profilsekolah:{icon:'🏫',label:'PROFIL SEKOLAH',desc:'Identitas, logo, dan kontak sekolah.',ready:true},
   persuratan:{icon:'✉️',label:'PERSURATAN',desc:'Surat masuk, surat keluar, dan arsip.',ready:false},
+  manajemenuser:{icon:'🔐',label:'MANAJEMEN USER',desc:'Kelola akun dan peran seluruh pengguna (khusus Administrator).',ready:true},
   pelanggaran:{icon:'⚠️',label:'PELANGGARAN SISWA',desc:'Pencatatan ketidakhadiran & pelanggaran siswa.',ready:true}
 };
 const ROLE_MENUS = {
-  admin:['profiluser','profilsekolah','persuratan','pelanggaran'],
+  admin:['profiluser','manajemenuser','profilsekolah','persuratan','pelanggaran'],
   kepsek:['profiluser','persuratan'], wakasek:['profiluser','persuratan'], mapel:['profiluser','persuratan'],
   bk:['profiluser','persuratan','pelanggaran'], tu:['profiluser','persuratan'], siswa:['profiluser','persuratan']
 };
@@ -1323,13 +1333,13 @@ function moduleNav(){
   if(currentModule==='pelanggaran') return normRole(currentUser.role)==='admin' ? NAV_ADMIN : NAV_USER;
   if(currentModule==='profilsekolah') return [{group:'Profil Sekolah', items:[['profil','🏫','Profil Sekolah']]}];
   if(currentModule==='profiluser'){
-    const it=[['profiluser','👤','Profil Saya']];
-    if(normRole(currentUser.role)==='admin') it.push(['users','🔐','Manajemen Akun']);
-    return [{group:'Profil User', items:it}];
+    return [{group:'Profil User', items:[['profiluser','👤','Profil Saya']]}];
   }
+  if(currentModule==='manajemenuser') return [{group:'Manajemen User', items:[['users','🔐','Manajemen Akun']]}];
   return [];
 }
 function buildNav(){
+  document.querySelector('#appPage .shell').classList.toggle('nosb', currentModule==='home');
   const c = document.getElementById('navContainer');
   c.innerHTML='';
   const addBtn=(id,ic,label,fn)=>{
@@ -1350,8 +1360,9 @@ function goHome(){ currentModule='home'; currentPage='home'; buildNav(); navigat
 function openModule(key){
   const m = MENUS[key]; if(!m) return;
   if(!m.ready){ document.getElementById('readyTitle').textContent=m.label; document.getElementById('readyModalBg').classList.add('show'); return; }
+  if(!allowedMenus().includes(key)){ toast('Anda tidak memiliki akses ke menu ini.','err'); return; }
   currentModule = key;
-  const first = {pelanggaran:'dashboard', profilsekolah:'profil', profiluser:'profiluser'}[key];
+  const first = {pelanggaran:'dashboard', profilsekolah:'profil', profiluser:'profiluser', manajemenuser:'users'}[key];
   currentPage = first; buildNav(); navigate(first);
 }
 function closeReady(){ document.getElementById('readyModalBg').classList.remove('show'); }
