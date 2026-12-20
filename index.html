@@ -617,6 +617,14 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
 /* notifikasi selalu di atas semua layer */
 .toast{z-index:6000 !important;}
 .fp-err{display:none;background:#fde6e4;color:#b3261e;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:12px;}
+
+/* preview riwayat & edit cepat pengajuan */
+.letter-modal{max-width:880px;width:94%;max-height:92vh;overflow:auto;}
+.lm-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;}
+.pj-in{min-width:150px;padding:6px 9px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:12.5px;background:#f6fafa;}
+.pj-in:focus{outline:none;border-color:var(--navy-700);box-shadow:0 0 0 3px rgba(26,116,130,.14);background:#fff;}
+.pj-act{white-space:nowrap;}
+.pj-act .btn{margin:2px 0;}
 </style>
 </head>
 <body>
@@ -628,6 +636,16 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
   <div class="err-box">
     <div class="msg" id="dbErrorMsg">⚠️ Gagal terhubung ke database. Periksa koneksi internet Anda, lalu coba lagi.</div>
     <button class="retry-btn" onclick="location.reload()">Coba Lagi</button>
+  </div>
+</div>
+
+<!-- ============ MODAL PREVIEW SURAT ============ -->
+<div class="modal-bg" id="letterModalBg" onclick="if(event.target===this)closeLetterModal()">
+  <div class="modal letter-modal">
+    <div class="lm-head"><h3 id="lm_title">Preview Surat</h3><button class="btn btn-sm" onclick="closeLetterModal()">✕ Tutup</button></div>
+    <div class="helptext" id="lm_info"></div>
+    <div class="letter-wrap"><div class="letter" id="lm_letter"></div></div>
+    <div class="form-actions"><button class="btn btn-dark" id="lm_print" style="display:none;" onclick="printSwSurat(window._lmId)">🖨️ Cetak / PDF</button><button class="btn" onclick="closeLetterModal()">Tutup</button></div>
   </div>
 </div>
 
@@ -886,7 +904,7 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
       </div>
       <div class="card" style="margin-top:18px;">
         <h3>Pengajuan Surat dari Siswa</h3>
-        <div class="table-wrap"><table><thead><tr><th>No.</th><th>Diajukan</th><th>Siswa</th><th>Prestasi</th><th>Status</th><th>Nomor Surat</th><th></th></tr></thead><tbody id="srPjTable"></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>No.</th><th>Diajukan</th><th>Siswa</th><th>Status</th><th>Kop Surat</th><th>Nomor Surat</th><th>Tanggal Surat</th><th>Aksi</th></tr></thead><tbody id="srPjTable"></tbody></table></div>
       </div>
     </section>
 
@@ -3567,11 +3585,29 @@ function srAdSaveDefault(){
 function srAdPrint(){ srPrintLetter(adGet()); }
 function srPjList(){ return srArr(DB.get('suratPengajuan',{})).filter(x=>x&&x.id).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); }
 function srStb(s){ return '<span class="stb '+esc(s)+'">'+esc(s)+'</span>'; }
+function srKopOptsSel(sel){
+  return '<option value=""'+(sel===''||sel==null?' selected':'')+'>Default (Profil Sekolah)</option>'+srKops().map((k,i)=>(k.nama||k.logo||k.kop3)?'<option value="'+i+'"'+(String(sel)===String(i)?' selected':'')+'>'+esc(srKopLabel(k,i))+'</option>':'').join('');
+}
 function renderSrPjList(){
   const l=srPjList();
   document.getElementById('srPjTable').innerHTML=l.length?l.map((p,i)=>
-    '<tr><td>'+(i+1)+'</td><td>'+srFmt(new Date(p.createdAt).toISOString().slice(0,10))+'</td><td><b>'+esc(p.siswa.nama)+'</b><div class="helptext" style="margin:0;">'+esc(p.siswa.kelas)+'</div></td><td>'+srArr(p.prestasi).length+' prestasi</td><td>'+srStb(p.status)+'</td><td class="mono">'+esc(p.nomor||'-')+'</td>'+
-    '<td><button class="btn btn-sm btn-dark" onclick="openSrPj(\''+p.id+'\')">Buka</button> <button class="btn btn-sm btn-red" onclick="deleteSrPj(\''+p.id+'\')">Hapus</button></td></tr>').join(''):'<tr class="empty-row"><td colspan="7">Belum ada pengajuan dari siswa</td></tr>';
+    '<tr><td>'+(i+1)+'</td><td>'+srFmt(new Date(p.createdAt).toISOString().slice(0,10))+'</td><td><b>'+esc(p.siswa.nama)+'</b><div class="helptext" style="margin:0;">'+esc(p.siswa.kelas)+' · '+srArr(p.prestasi).length+' prestasi</div></td><td>'+srStb(p.status)+'</td>'+
+    '<td><select class="pj-in" id="pjk_'+p.id+'">'+srKopOptsSel(p.kop)+'</select></td>'+
+    '<td><input class="pj-in" id="pjn_'+p.id+'" placeholder="Nomor surat" value="'+esc(p.nomor||'')+'"></td>'+
+    '<td><input class="pj-in" type="date" id="pjt_'+p.id+'" value="'+esc(p.tanggal||'')+'"></td>'+
+    '<td class="pj-act"><button class="btn btn-sm" onclick="srPjQuick(\''+p.id+'\',false)">💾 Simpan</button>'+(p.status==='Disetujui'?'':' <button class="btn btn-sm btn-gold" onclick="srPjQuick(\''+p.id+'\',true)">✅ Setujui</button>')+
+    ' <button class="btn btn-sm btn-dark" onclick="openSrPj(\''+p.id+'\')">Buka</button> <button class="btn btn-sm btn-red" onclick="deleteSrPj(\''+p.id+'\')">Hapus</button></td></tr>').join(''):'<tr class="empty-row"><td colspan="8">Belum ada pengajuan dari siswa</td></tr>';
+}
+function srPjQuick(id,approve){
+  const old=srArr(DB.get('suratPengajuan',{})).find(x=>x&&x.id===id); if(!old) return;
+  const kop=document.getElementById('pjk_'+id).value, nomor=document.getElementById('pjn_'+id).value.trim(), tanggal=document.getElementById('pjt_'+id).value;
+  if(approve&&(!nomor||!tanggal)){ toast('Isi nomor surat dan tanggal sebelum menyetujui.','err'); return; }
+  const rec={...old,kop,nomor,tanggal,status:approve?'Disetujui':old.status};
+  srPutMap('suratPengajuan',{[id]:rec}).then(()=>{
+    toast(approve?'Surat disetujui dan diterbitkan.':'Kop, nomor, dan tanggal surat disimpan.','ok');
+    if(adEditId===id){ adSet(rec); srAdPreview(); document.getElementById('adEditText').textContent='Mengedit pengajuan: '+rec.siswa.nama+' — status '+rec.status; }
+    renderSrPjList();
+  });
 }
 function openSrPj(id){
   const p=srArr(DB.get('suratPengajuan',{})).find(x=>x&&x.id===id); if(!p) return;
@@ -3606,8 +3642,18 @@ function renderSwHistory(){
   const l=srPjList().filter(p=>p.userId===currentUser.id);
   document.getElementById('swHistory').innerHTML=l.length?l.map((p,i)=>
     '<tr><td>'+(i+1)+'</td><td>'+srFmt(new Date(p.createdAt).toISOString().slice(0,10))+'</td><td>Surat Keterangan Prestasi</td><td>'+srStb(p.status)+'</td><td class="mono">'+esc(p.nomor||'-')+'</td><td>'+esc(p.catatan||'-')+'</td>'+
-    '<td>'+(p.status==='Disetujui'?'<button class="btn btn-sm btn-dark" onclick="printSwSurat(\''+p.id+'\')">🖨️ Cetak / PDF</button>':'<button class="btn btn-sm" onclick="editSwSurat(\''+p.id+'\')">✏️ Ubah</button>')+'</td></tr>').join(''):'<tr class="empty-row"><td colspan="7">Belum ada pengajuan</td></tr>';
+    '<td class="pj-act"><button class="btn btn-sm" onclick="previewSwSurat(\''+p.id+'\')">👁️ Preview</button> '+(p.status==='Disetujui'?'<button class="btn btn-sm btn-dark" onclick="printSwSurat(\''+p.id+'\')">🖨️ Cetak / PDF</button>':'<button class="btn btn-sm" onclick="editSwSurat(\''+p.id+'\')">✏️ Ubah</button>')+'</td></tr>').join(''):'<tr class="empty-row"><td colspan="7">Belum ada pengajuan</td></tr>';
 }
+function previewSwSurat(id){
+  const p=srArr(DB.get('suratPengajuan',{})).find(x=>x&&x.id===id&&x.userId===currentUser.id); if(!p) return;
+  window._lmId=id;
+  document.getElementById('lm_title').textContent='Preview Surat Keterangan Prestasi';
+  document.getElementById('lm_info').textContent='Status: '+p.status+(p.status==='Disetujui'?'':' — nomor dan tanggal akan diisi Administrator saat disetujui.');
+  srRenderLetter('lm_letter',null,p);
+  document.getElementById('lm_print').style.display=p.status==='Disetujui'?'':'none';
+  document.getElementById('letterModalBg').classList.add('show');
+}
+function closeLetterModal(){ document.getElementById('letterModalBg').classList.remove('show'); }
 function printSwSurat(id){ const p=srArr(DB.get('suratPengajuan',{})).find(x=>x&&x.id===id&&x.userId===currentUser.id&&x.status==='Disetujui'); if(p) srPrintLetter(p); }
 let editSwId=null;
 function swResetMode(){ editSwId=null; const b=document.getElementById('swBtn'); if(b) b.textContent='📨 Ajukan Surat'; const c=document.getElementById('swCancelBtn'); if(c) c.style.display='none'; }
