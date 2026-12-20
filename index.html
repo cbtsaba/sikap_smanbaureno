@@ -613,6 +613,10 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
 .pw-rules li::before{content:"✗ ";font-weight:800;}
 .pw-rules li.ok{color:#1f7a3d;}
 .pw-rules li.ok::before{content:"✓ ";}
+
+/* notifikasi selalu di atas semua layer */
+.toast{z-index:6000 !important;}
+.fp-err{display:none;background:#fde6e4;color:#b3261e;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:12px;}
 </style>
 </head>
 <body>
@@ -632,7 +636,8 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
   <div class="modal">
     <h3>🔐 Ganti Kata Sandi</h3>
     <p>Demi keamanan, Anda wajib mengganti kata sandi awal sebelum menggunakan SIMBA.</p>
-    <div class="field"><label>Kata sandi baru</label><input id="fp_new" type="password" autocomplete="new-password" oninput="fpCheck()"></div>
+    <div class="field"><label>Kata sandi baru</label><input id="fp_new" type="password" autocomplete="new-password" oninput="fpCheck();fpErr('')"></div>
+    <div class="fp-err" id="fp_err"></div>
     <ul class="pw-rules"><li id="fpr0">Minimal 8 karakter</li><li id="fpr1">Mengandung huruf</li><li id="fpr2">Mengandung angka</li><li id="fpr3">Mengandung simbol (contoh: ! @ # $ %)</li></ul>
     <div class="field"><label>Ulangi kata sandi baru</label><input id="fp_new2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')saveForcePw()"></div>
     <div class="form-actions"><button class="btn btn-dark" onclick="saveForcePw()">Simpan Kata Sandi Baru</button><button class="btn" onclick="document.getElementById('pwModalBg').classList.remove('show');logout()">Keluar</button></div>
@@ -903,7 +908,7 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
           <h3 style="margin-top:20px;">Tabel Prestasi</h3>
           <div id="sw_rows"></div>
           <button class="btn btn-sm" onclick="prAdd('sw')">＋ Tambah Prestasi</button>
-          <div class="form-actions"><button class="btn btn-dark" id="swBtn" onclick="submitSurat()">📨 Ajukan Surat</button></div>
+          <div class="form-actions"><button class="btn btn-dark" id="swBtn" onclick="submitSurat()">📨 Ajukan Surat</button><button class="btn" id="swCancelBtn" style="display:none;" onclick="initSrSurat()">Batal Ubah</button></div>
         </div>
         <div class="card"><h3>Pratinjau Surat</h3><div class="helptext">Nomor dan tanggal akan diisi Administrator saat surat diterbitkan.</div><div class="letter-wrap"><div class="letter" id="sw_preview"></div></div></div>
       </div>
@@ -3589,6 +3594,7 @@ function deleteSrPj(id){ confirmAction('Hapus Pengajuan','Hapus pengajuan surat 
 function swGet(){ const g=id=>document.getElementById(id).value.trim(); return {siswa:{refId:window._swRef||'',nama:g('sw_nama'),ttl:g('sw_ttl'),nis:g('sw_nis'),kelas:g('sw_kelas')},prestasi:prGet('sw')}; }
 function srSwPreview(){ const c=srPrDefaults(), s=swGet(); srRenderLetter('sw_preview',null,{nomor:'',tanggal:srToday(),semester:c.semester,ta:c.ta,kepsek:c.kepsek,ttd:c.ttd,kop:c.kop,kertas:c.kertas,siswa:s.siswa,prestasi:s.prestasi}); }
 function initSrSurat(){
+  swResetMode();
   const sv=srMySiswa(), set=(id,v,ro)=>{ const e=document.getElementById(id); e.value=v||''; e.readOnly=!!ro; };
   window._swRef=sv?sv.id:'';
   set('sw_nama',sv?sv.nama:currentUser.nama,!!sv); set('sw_nis',sv?srSiswaNis(sv):'',!!(sv&&(sv.nis||sv.nisn)));
@@ -3600,20 +3606,39 @@ function renderSwHistory(){
   const l=srPjList().filter(p=>p.userId===currentUser.id);
   document.getElementById('swHistory').innerHTML=l.length?l.map((p,i)=>
     '<tr><td>'+(i+1)+'</td><td>'+srFmt(new Date(p.createdAt).toISOString().slice(0,10))+'</td><td>Surat Keterangan Prestasi</td><td>'+srStb(p.status)+'</td><td class="mono">'+esc(p.nomor||'-')+'</td><td>'+esc(p.catatan||'-')+'</td>'+
-    '<td>'+(p.status==='Disetujui'?'<button class="btn btn-sm btn-dark" onclick="printSwSurat(\''+p.id+'\')">🖨️ Cetak / PDF</button>':'')+'</td></tr>').join(''):'<tr class="empty-row"><td colspan="7">Belum ada pengajuan</td></tr>';
+    '<td>'+(p.status==='Disetujui'?'<button class="btn btn-sm btn-dark" onclick="printSwSurat(\''+p.id+'\')">🖨️ Cetak / PDF</button>':'<button class="btn btn-sm" onclick="editSwSurat(\''+p.id+'\')">✏️ Ubah</button>')+'</td></tr>').join(''):'<tr class="empty-row"><td colspan="7">Belum ada pengajuan</td></tr>';
 }
 function printSwSurat(id){ const p=srArr(DB.get('suratPengajuan',{})).find(x=>x&&x.id===id&&x.userId===currentUser.id&&x.status==='Disetujui'); if(p) srPrintLetter(p); }
+let editSwId=null;
+function swResetMode(){ editSwId=null; const b=document.getElementById('swBtn'); if(b) b.textContent='📨 Ajukan Surat'; const c=document.getElementById('swCancelBtn'); if(c) c.style.display='none'; }
+function editSwSurat(id){
+  const p=srArr(DB.get('suratPengajuan',{})).find(x=>x&&x.id===id&&x.userId===currentUser.id);
+  if(!p||p.status==='Disetujui'){ toast('Pengajuan yang sudah disetujui tidak dapat diubah.','err'); renderSwHistory(); return; }
+  initSrSurat(); editSwId=id;
+  const set=(i,v)=>document.getElementById(i).value=v||'';
+  set('sw_nama',p.siswa.nama); set('sw_ttl',p.siswa.ttl); set('sw_nis',p.siswa.nis); set('sw_kelas',p.siswa.kelas);
+  prRender('sw',srArr(p.prestasi)); srSwPreview();
+  document.getElementById('swBtn').textContent='💾 Simpan Perubahan Pengajuan';
+  document.getElementById('swCancelBtn').style.display='';
+  toast('Mode ubah pengajuan. Simpan untuk mengajukan ulang.','ok'); window.scrollTo({top:0,behavior:'smooth'});
+}
 function submitSurat(){
   const s=swGet(), c=srPrDefaults();
   if(!s.siswa.nama||!s.siswa.nis||!s.siswa.kelas){ toast('Lengkapi nama, NIS/NISN, dan kelas.','err'); return; }
   const pr=s.prestasi.filter(r=>r.prestasi&&r.kegiatan);
   if(!pr.length){ toast('Isi minimal satu prestasi (prestasi dan kegiatan).','err'); return; }
+  if(editSwId){
+    const old=srArr(DB.get('suratPengajuan',{})).find(x=>x&&x.id===editSwId&&x.userId===currentUser.id);
+    if(!old||old.status==='Disetujui'){ toast('Pengajuan sudah disetujui sehingga tidak dapat diubah lagi.','err'); initSrSurat(); return; }
+    const rec={...old,siswa:s.siswa,prestasi:pr,status:'Diajukan',catatan:'',updatedAt:Date.now()};
+    srPutMap('suratPengajuan',{[editSwId]:rec}).then(()=>{ toast('Perubahan pengajuan disimpan dan diajukan ulang.','ok'); initSrSurat(); });
+    return;
+  }
   const id=uid('pj');
   const rec={id,userId:currentUser.id,userNama:currentUser.nama,status:'Diajukan',createdAt:Date.now(),catatan:'',nomor:'',tanggal:srToday(),
     semester:c.semester,ta:c.ta,kepsek:c.kepsek,ttd:c.ttd,kop:c.kop,kertas:c.kertas,siswa:s.siswa,prestasi:pr};
   srPutMap('suratPengajuan',{[id]:rec}).then(()=>{ toast('Pengajuan surat berhasil dikirim.','ok'); prRender('sw',[]); renderSwHistory(); srSwPreview(); });
 }
-
 /* =========================================================
    TAUTAN DATA MASTER, GENERATE USER, KEBIJAKAN KATA SANDI
 ========================================================= */
@@ -3663,17 +3688,17 @@ function pwChecks(p){ return [p.length>=8, /[A-Za-z]/.test(p), /\d/.test(p), /[^
 function pwValid(p){ return pwChecks(p).every(Boolean); }
 const PW_MSG='Kata sandi minimal 8 karakter dan harus mengandung huruf, angka, dan simbol.';
 function fpCheck(){ const c=pwChecks(document.getElementById('fp_new').value); c.forEach((ok,i)=>document.getElementById('fpr'+i).classList.toggle('ok',ok)); }
-function showForcePw(){ ['fp_new','fp_new2'].forEach(id=>document.getElementById(id).value=''); fpCheck(); document.getElementById('pwModalBg').classList.add('show'); }
+function showForcePw(){ ['fp_new','fp_new2'].forEach(id=>document.getElementById(id).value=''); fpErr(''); fpCheck(); document.getElementById('pwModalBg').classList.add('show'); }
+function fpErr(m){ const e=document.getElementById('fp_err'); e.textContent=m||''; e.style.display=m?'block':'none'; }
 function saveForcePw(){
   const p1=document.getElementById('fp_new').value, p2=document.getElementById('fp_new2').value;
-  if(!pwValid(p1)){ toast(PW_MSG,'err'); return; }
-  if(p1!==p2){ toast('Konfirmasi kata sandi tidak sama.','err'); return; }
-  if(p1===currentUser.password||p1===currentUser.username){ toast('Kata sandi baru tidak boleh sama dengan kata sandi lama atau username.','err'); return; }
+  if(!pwValid(p1)){ fpErr(PW_MSG); toast(PW_MSG,'err'); return; }
+  if(p1!==p2){ fpErr('Konfirmasi kata sandi tidak sama.'); toast('Konfirmasi kata sandi tidak sama.','err'); return; }
+  if(p1===currentUser.password||p1===currentUser.username){ const m='Kata sandi baru tidak boleh sama dengan kata sandi lama atau username.'; fpErr(m); toast(m,'err'); return; }
   DB.set('users',DB.get('users',[]).map(u=>u.id===currentUser.id?{...u,password:p1,mustChange:false}:u));
   currentUser={...currentUser,password:p1,mustChange:false}; sessionStorage.setItem('sikap_session',JSON.stringify(currentUser));
-  document.getElementById('pwModalBg').classList.remove('show'); toast('Kata sandi berhasil diperbarui.','ok');
+  fpErr(''); document.getElementById('pwModalBg').classList.remove('show'); toast('Kata sandi berhasil diperbarui.','ok');
 }
-
 /* =========================================================
    TAB SWITCH (Guru / Siswa import tabs)
 ========================================================= */
