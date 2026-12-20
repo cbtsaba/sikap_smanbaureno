@@ -604,6 +604,15 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
 .stb.Diajukan{background:#fff1e0;color:#a85d12;}
 .stb.Disetujui{background:#dff5e6;color:#1f7a3d;}
 .stb.Ditolak{background:#fde6e4;color:#b3261e;}
+
+/* ---------- Tautan master & kata sandi ---------- */
+.field input[readonly]{background:#eef3f3;color:#35525a;cursor:default;}
+#pwModalBg{z-index:4000;}
+.pw-rules{list-style:none;margin:6px 0 14px;padding:0;font-size:12.5px;}
+.pw-rules li{color:#a0564f;padding:2px 0;}
+.pw-rules li::before{content:"✗ ";font-weight:800;}
+.pw-rules li.ok{color:#1f7a3d;}
+.pw-rules li.ok::before{content:"✓ ";}
 </style>
 </head>
 <body>
@@ -615,6 +624,18 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
   <div class="err-box">
     <div class="msg" id="dbErrorMsg">⚠️ Gagal terhubung ke database. Periksa koneksi internet Anda, lalu coba lagi.</div>
     <button class="retry-btn" onclick="location.reload()">Coba Lagi</button>
+  </div>
+</div>
+
+<!-- ============ MODAL WAJIB GANTI KATA SANDI ============ -->
+<div class="modal-bg" id="pwModalBg">
+  <div class="modal">
+    <h3>🔐 Ganti Kata Sandi</h3>
+    <p>Demi keamanan, Anda wajib mengganti kata sandi awal sebelum menggunakan SIMBA.</p>
+    <div class="field"><label>Kata sandi baru</label><input id="fp_new" type="password" autocomplete="new-password" oninput="fpCheck()"></div>
+    <ul class="pw-rules"><li id="fpr0">Minimal 8 karakter</li><li id="fpr1">Mengandung huruf</li><li id="fpr2">Mengandung angka</li><li id="fpr3">Mengandung simbol (contoh: ! @ # $ %)</li></ul>
+    <div class="field"><label>Ulangi kata sandi baru</label><input id="fp_new2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')saveForcePw()"></div>
+    <div class="form-actions"><button class="btn btn-dark" onclick="saveForcePw()">Simpan Kata Sandi Baru</button><button class="btn" onclick="document.getElementById('pwModalBg').classList.remove('show');logout()">Keluar</button></div>
   </div>
 </div>
 
@@ -727,7 +748,7 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
     <section class="page" id="page-profiluser">
       <div class="topbar"><div><h1>Profil User</h1><div class="desc">Data akun Anda. Username dan peran hanya dapat diubah oleh Administrator.</div></div></div>
       <div class="card" style="max-width:720px;">
-        <div class="pu-head"><div class="pu-av" id="pu_avatar">A</div><div><div style="font-weight:800;font-size:16px;" id="pu_title">Informasi Akun</div><div class="helptext">Kosongkan kata sandi jika tidak ingin mengubahnya.</div></div></div>
+        <div class="pu-head"><div class="pu-av" id="pu_avatar">A</div><div><div style="font-weight:800;font-size:16px;" id="pu_title">Informasi Akun</div><div class="helptext">Kosongkan kata sandi jika tidak ingin mengubahnya. Kata sandi baru minimal 8 karakter dengan huruf, angka, dan simbol.</div></div></div>
         <div class="form-grid" style="grid-template-columns:repeat(2,1fr);">
           <div class="field"><label>Nama Lengkap</label><input id="pu_nama"></div>
           <div class="field"><label>Peran</label><input id="pu_role" disabled></div>
@@ -812,29 +833,32 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
             <div class="field"><label>Tahun ajaran</label><input id="ad_ta" placeholder="2026/2027"></div>
           </div>
           <h3 style="margin-top:20px;">Identitas Kepala Sekolah</h3>
+          <div class="field"><label>Ambil dari Data Guru</label><select id="ad_pick_kepsek" onchange="adPickGuru('kepsek')"></select></div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr;">
-            <div class="field"><label>Nama</label><input id="ad_kn"></div>
-            <div class="field"><label>NIP</label><input id="ad_knip"></div>
+            <div class="field"><label>Nama</label><input id="ad_kn" readonly></div>
+            <div class="field"><label>NIP</label><input id="ad_knip" readonly></div>
             <div class="field"><label>Pangkat / Gol. Ruang</label><input id="ad_kpang"></div>
             <div class="field"><label>Jabatan</label><input id="ad_kjab"></div>
           </div>
           <div class="field"><label>Unit kerja</label><input id="ad_kunit"></div>
           <h3 style="margin-top:20px;">Identitas Siswa</h3>
+          <div class="field"><label>Ambil dari Data Siswa</label><select id="ad_pick_siswa" onchange="adPickSiswa()"></select><div class="helptext">Data siswa diambil dari Data Master dan tidak diketik manual.</div></div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr;">
-            <div class="field"><label>Nama</label><input id="ad_sn"></div>
-            <div class="field"><label>Tempat, tanggal lahir</label><input id="ad_sttl" placeholder="Lamongan, 14 Agustus 2010"></div>
-            <div class="field"><label>NIS / NISN</label><input id="ad_snis" placeholder="7980 / 0101342829"></div>
-            <div class="field"><label>Kelas</label><input id="ad_skelas" placeholder="XI-1"></div>
+            <div class="field"><label>Nama</label><input id="ad_sn" readonly></div>
+            <div class="field"><label>Tempat, tanggal lahir</label><input id="ad_sttl" readonly placeholder="Lamongan, 14 Agustus 2010"></div>
+            <div class="field"><label>NIS / NISN</label><input id="ad_snis" readonly placeholder="7980 / 0101342829"></div>
+            <div class="field"><label>Kelas</label><input id="ad_skelas" readonly placeholder="XI-1"></div>
           </div>
           <h3 style="margin-top:20px;">Tabel Prestasi</h3>
           <div id="ad_rows"></div>
           <button class="btn btn-sm" onclick="prAdd('ad')">＋ Tambah Prestasi</button>
           <h3 style="margin-top:20px;">Identitas Penanda Tangan</h3>
+          <div class="field"><label>Ambil dari Data Guru</label><select id="ad_pick_ttd" onchange="adPickGuru('ttd')"></select></div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr;">
             <div class="field"><label>Kota</label><input id="ad_tk"></div>
             <div class="field"><label>Jabatan</label><input id="ad_tj"></div>
-            <div class="field"><label>Nama</label><input id="ad_tn"></div>
-            <div class="field"><label>NIP</label><input id="ad_tnip"></div>
+            <div class="field"><label>Nama</label><input id="ad_tn" readonly></div>
+            <div class="field"><label>NIP</label><input id="ad_tnip" readonly></div>
           </div>
           <h3 style="margin-top:20px;">Tampilan</h3>
           <div class="form-grid" style="grid-template-columns:1fr 1fr;">
@@ -869,6 +893,7 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
           <h3>Jenis Surat</h3>
           <div class="field"><input value="Surat Keterangan Prestasi" disabled></div>
           <h3 style="margin-top:20px;">Identitas Siswa</h3>
+          <div class="helptext" id="sw_note"></div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr;">
             <div class="field"><label>Nama</label><input id="sw_nama"></div>
             <div class="field"><label>Tempat, tanggal lahir</label><input id="sw_ttl" placeholder="Lamongan, 14 Agustus 2010"></div>
@@ -1054,6 +1079,7 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
               <div class="field"><label>Nama Lengkap</label><input id="gr_nama"></div>
               <div class="field"><label>Jenis Kelamin</label><select id="gr_jk"><option>L</option><option>P</option></select></div>
               <div class="field"><label>Jabatan</label><input id="gr_jabatan" placeholder="Guru Mapel / Wali Kelas / BK"></div>
+              <div class="field"><label>Pangkat / Gol. Ruang</label><input id="gr_pangkat" placeholder="Pembina / IV.a"></div>
               <div class="field"><label>No. Telepon</label><input id="gr_telp"></div>
               <div class="field"><label>No. WhatsApp (notifikasi)</label><input id="gr_wa" placeholder="628xxxxxxxxxx"></div>
               <div class="field"><label>Foto (maks 200KB)</label><input type="file" accept="image/*" id="gr_foto" onchange="handlePersonPhoto(this,'gr')"></div>
@@ -1111,6 +1137,8 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
               <div class="field"><label>Nama Lengkap</label><input id="sv_nama"></div>
               <div class="field"><label>Jenis Kelamin</label><select id="sv_jk"><option>L</option><option>P</option></select></div>
               <div class="field"><label>Rombel</label><select id="sv_rombel"></select></div>
+              <div class="field"><label>Tempat Lahir</label><input id="sv_tempat"></div>
+              <div class="field"><label>Tanggal Lahir</label><input id="sv_tgl" type="date"></div>
               <div class="field"><label>Nama Orang Tua/Wali</label><input id="sv_ortu"></div>
               <div class="field"><label>No. Telepon Orang Tua</label><input id="sv_telportu"></div>
               <div class="field"><label>No. WhatsApp Orang Tua (notifikasi)</label><input id="sv_waortu" placeholder="628xxxxxxxxxx"></div>
@@ -1300,7 +1328,9 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
         <div class="toolbar">
           <label class="btn btn-gold" style="cursor:pointer;">⬆️ Unggah Akun (Excel/CSV)<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importUsers(this)"></label>
           <button class="btn" onclick="downloadUsersTemplate()">⬇️ Unduh Contoh File</button>
-          <span class="helptext">Kolom: <b>Nama</b> | <b>Username</b> | <b>Kata Sandi</b> | <b>Peran</b>. Username yang sudah ada dilewati.</span>
+          <button class="btn btn-dark" onclick="genUsers('siswa')">👨‍🎓 Generate User Siswa</button>
+          <button class="btn btn-dark" onclick="genUsers('guru')">👨‍🏫 Generate User Guru</button>
+          <span class="helptext">Generate: username &amp; sandi awal siswa = NISN, guru = NIP (dari Data Master). Unggah: kolom <b>Nama | Username | Kata Sandi | Peran</b>. Akun baru wajib ganti sandi saat login pertama.</span>
         </div>
         <div class="table-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th></th></tr></thead><tbody id="usTable"></tbody></table></div>
       </div>
@@ -1506,7 +1536,7 @@ function onDbFirstLoadComplete(){
   generateCaptcha();
   refreshLoginBranding();
   const sess = sessionStorage.getItem('sikap_session');
-  if(sess){ currentUser = JSON.parse(sess); enterApp(); }
+  if(sess){ const su=JSON.parse(sess), fresh=DB.get('users',[]).find(u=>u.id===su.id); if(fresh){ currentUser=fresh; enterApp(); } else sessionStorage.removeItem('sikap_session'); }
 }
 function showDbError(msg){
   if(msg){ const el = document.getElementById('dbErrorMsg'); if(el) el.textContent = msg; }
@@ -1677,10 +1707,11 @@ function saveProfilUser(){
   const nama = document.getElementById('pu_nama').value.trim();
   const p1 = document.getElementById('pu_password').value, p2 = document.getElementById('pu_password2').value;
   if(!nama){ toast('Nama tidak boleh kosong.','err'); return; }
+  if(p1 && !pwValid(p1)){ toast(PW_MSG,'err'); return; }
   if(p1 && p1!==p2){ toast('Konfirmasi kata sandi tidak sama.','err'); return; }
   const pass = p1 || currentUser.password;
-  DB.set('users', DB.get('users',[]).map(u=>u.id===currentUser.id?{...u,nama,password:pass}:u));
-  currentUser = {...currentUser, nama, password:pass};
+  DB.set('users', DB.get('users',[]).map(u=>u.id===currentUser.id?{...u,nama,password:pass,mustChange:p1?false:!!u.mustChange}:u));
+  currentUser = {...currentUser, nama, password:pass, mustChange:p1?false:!!currentUser.mustChange};
   sessionStorage.setItem('sikap_session', JSON.stringify(currentUser));
   document.getElementById('ucName').textContent = nama;
   document.getElementById('ucAvatar').textContent = nama.charAt(0).toUpperCase();
@@ -1733,6 +1764,7 @@ function enterApp(){
   buildNav();
   applyBranding();
   navigate('home');
+  if(currentUser.mustChange) showForcePw();
 }
 function applyBranding(){
   const p = DB.get('profile', {});
@@ -1751,12 +1783,13 @@ function toast(msg, type){
   clearTimeout(window._toastT);
   window._toastT = setTimeout(()=>{ t.classList.remove('show'); }, 3200);
 }
-function confirmAction(title, text, onOk){
+function confirmAction(title, text, onOk, okLabel){
   document.getElementById('confirmTitle').textContent = title;
   document.getElementById('confirmText').textContent = text;
   const btn = document.getElementById('confirmOkBtn');
   const newBtn = btn.cloneNode(true);
   btn.parentNode.replaceChild(newBtn, btn);
+  newBtn.textContent = okLabel || 'Hapus'; newBtn.className = okLabel ? 'btn btn-dark' : 'btn btn-red';
   newBtn.onclick = ()=>{ onOk(); closeConfirm(); };
   document.getElementById('confirmModalBg').classList.add('show');
 }
@@ -2032,7 +2065,7 @@ function fallbackAvatar(){ return 'data:image/svg+xml;utf8,'+encodeURIComponent(
 function saveGuru(){
   const nama = val('gr_nama');
   if(!nama){ toast('Nama guru wajib diisi.','err'); return; }
-  const data = {nip:val('gr_nip'), nama, jk:document.getElementById('gr_jk').value, jabatan:val('gr_jabatan'), telp:val('gr_telp'), wa:val('gr_wa')};
+  const data = {nip:val('gr_nip'), nama, jk:document.getElementById('gr_jk').value, jabatan:val('gr_jabatan'), pangkat:val('gr_pangkat'), telp:val('gr_telp'), wa:val('gr_wa')};
   let list = DB.get('guru', []);
   if(editGrId){
     const old = list.find(g=>g.id===editGrId);
@@ -2052,7 +2085,7 @@ function editGr(id){
   editGrId = id;
   document.getElementById('gr_nip').value=g.nip||''; document.getElementById('gr_nama').value=g.nama;
   document.getElementById('gr_jk').value=g.jk; document.getElementById('gr_jabatan').value=g.jabatan||'';
-  document.getElementById('gr_telp').value=g.telp||''; document.getElementById('gr_wa').value=g.wa||'';
+  document.getElementById('gr_pangkat').value=g.pangkat||''; document.getElementById('gr_telp').value=g.telp||''; document.getElementById('gr_wa').value=g.wa||'';
   document.getElementById('grFormTitle').textContent='Ubah Data Guru';
   openEditModal('#guru-input .form-panel', resetGrForm);
 }
@@ -2063,7 +2096,7 @@ function deleteGr(id){
   });
 }
 function resetGrForm(){
-  editGrId=null; ['gr_nip','gr_nama','gr_telp','gr_wa','gr_jabatan'].forEach(id=>document.getElementById(id).value='');
+  editGrId=null; ['gr_nip','gr_nama','gr_telp','gr_wa','gr_jabatan','gr_pangkat'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('gr_jk').value='L'; document.getElementById('gr_foto').value='';
   window._pendingFoto_gr=null;
   document.getElementById('grFormTitle').textContent='Tambah Guru';
@@ -2216,7 +2249,7 @@ function saveSiswa(){
     if(dup){ toast('NIS "'+nis+'" sudah digunakan oleh siswa lain ('+dup.nama+'). Gunakan NIS yang berbeda.','err'); return; }
   }
   const data = {nis, nisn:val('sv_nisn'), nama, jk:document.getElementById('sv_jk').value, rombelId:document.getElementById('sv_rombel').value,
-    ortu:val('sv_ortu'), telpOrtu:val('sv_telportu'), waOrtu:val('sv_waortu')};
+    tempatLahir:val('sv_tempat'), tglLahir:document.getElementById('sv_tgl').value, ortu:val('sv_ortu'), telpOrtu:val('sv_telportu'), waOrtu:val('sv_waortu')};
   let list = DB.get('siswa', []);
   if(editSvId){
     const old = list.find(s=>s.id===editSvId);
@@ -2238,7 +2271,7 @@ function editSv(id){
   document.getElementById('sv_nis').value=s.nis||''; document.getElementById('sv_nisn').value=s.nisn||'';
   document.getElementById('sv_nama').value=s.nama; document.getElementById('sv_jk').value=s.jk;
   document.getElementById('sv_rombel').value=s.rombelId||'';
-  document.getElementById('sv_ortu').value=s.ortu||''; document.getElementById('sv_telportu').value=s.telpOrtu||''; document.getElementById('sv_waortu').value=s.waOrtu||'';
+  document.getElementById('sv_tempat').value=s.tempatLahir||''; document.getElementById('sv_tgl').value=s.tglLahir||''; document.getElementById('sv_ortu').value=s.ortu||''; document.getElementById('sv_telportu').value=s.telpOrtu||''; document.getElementById('sv_waortu').value=s.waOrtu||'';
   document.getElementById('svFormTitle').textContent='Ubah Data Siswa';
   switchTab('siswa','input');
   openEditModal('#siswa-input .form-panel', resetSvForm);
@@ -2250,7 +2283,7 @@ function deleteSv(id){
   });
 }
 function resetSvForm(){
-  editSvId=null; ['sv_nis','sv_nisn','sv_nama','sv_ortu','sv_telportu','sv_waortu'].forEach(id=>document.getElementById(id).value='');
+  editSvId=null; ['sv_nis','sv_nisn','sv_nama','sv_tempat','sv_tgl','sv_ortu','sv_telportu','sv_waortu'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('sv_jk').value='L'; document.getElementById('sv_rombel').value=''; document.getElementById('sv_foto').value='';
   window._pendingFoto_sv=null;
   document.getElementById('svFormTitle').textContent='Tambah Siswa';
@@ -3049,8 +3082,8 @@ function saveUser(){
   if(!nama || !username || !password){ toast('Lengkapi seluruh isian akun.','err'); return; }
   let list = DB.get('users', []);
   if(!editUsId && list.some(u=>u.username===username)){ toast('Username sudah digunakan.','err'); return; }
-  if(editUsId){ list = list.map(u=> u.id===editUsId ? {...u, nama, username, password, role} : u); }
-  else { list.push({id:uid('u'), nama, username, password, role}); }
+  if(editUsId){ list = list.map(u=> u.id===editUsId ? {...u, nama, username, password, role, mustChange:(u.password!==password)?true:(u.mustChange||false)} : u); }
+  else { list.push({id:uid('u'), nama, username, password, role, mustChange:true}); }
   DB.set('users', list); resetUsForm(); renderUsTable();
   toast('Akun disimpan.','ok');
 }
@@ -3070,7 +3103,7 @@ function importUsers(input){
         if(i===0 && /nama/i.test(nama) && /user/i.test(username)) return;
         if(!nama||!username||!password||!role){ bad++; return; }
         if(list.some(u=>u.username===username)){ dup++; return; }
-        list.push({id:uid('u'),nama,username,password,role}); add++;
+        list.push({id:uid('u'),nama,username,password,role,mustChange:true}); add++;
       });
       if(add) DB.set('users',list);
       renderUsTable();
@@ -3493,7 +3526,7 @@ function adGet(){
   const g=id=>document.getElementById(id).value.trim();
   return {nomor:g('ad_nomor'),tanggal:document.getElementById('ad_tgl').value,semester:document.getElementById('ad_sem').value,ta:g('ad_ta'),
     kepsek:{nama:g('ad_kn'),nip:g('ad_knip'),pangkat:g('ad_kpang'),jabatan:g('ad_kjab'),unit:g('ad_kunit')},
-    siswa:{nama:g('ad_sn'),ttl:g('ad_sttl'),nis:g('ad_snis'),kelas:g('ad_skelas')},prestasi:prGet('ad'),
+    siswa:{refId:document.getElementById('ad_pick_siswa').value,nama:g('ad_sn'),ttl:g('ad_sttl'),nis:g('ad_snis'),kelas:g('ad_skelas')},prestasi:prGet('ad'),
     ttd:{kota:g('ad_tk'),jabatan:g('ad_tj'),nama:g('ad_tn'),nip:g('ad_tnip')},kop:document.getElementById('ad_kop').value,kertas:document.getElementById('ad_kertas').value};
 }
 function adSet(d){
@@ -3503,6 +3536,7 @@ function adSet(d){
   s('ad_sn',d.siswa.nama); s('ad_sttl',d.siswa.ttl); s('ad_snis',d.siswa.nis); s('ad_skelas',d.siswa.kelas);
   s('ad_tk',d.ttd.kota); s('ad_tj',d.ttd.jabatan); s('ad_tn',d.ttd.nama); s('ad_tnip',d.ttd.nip);
   s('ad_kop',d.kop); s('ad_kertas',d.kertas||'A4'); prRender('ad',srArr(d.prestasi));
+  s('ad_pick_siswa',d.siswa.refId||''); s('ad_pick_kepsek',srGuruByNip(d.kepsek.nip)); s('ad_pick_ttd',srGuruByNip(d.ttd.nip));
 }
 function srAdPreview(){ srRenderLetter('ad_preview','ad_kertasInfo',adGet()); }
 function srAdNew(){
@@ -3515,6 +3549,9 @@ function srAdNew(){
 function renderSrPrestasi(){
   if(!isAdminUser()) return;
   document.getElementById('ad_kop').innerHTML=srKopOpts();
+  document.getElementById('ad_pick_siswa').innerHTML=srSiswaOpts();
+  document.getElementById('ad_pick_kepsek').innerHTML=srGuruOpts();
+  document.getElementById('ad_pick_ttd').innerHTML=srGuruOpts();
   srAdNew(); renderSrPjList();
 }
 function srAdSaveDefault(){
@@ -3549,15 +3586,14 @@ function srAdSave(status){
 }
 function deleteSrPj(id){ confirmAction('Hapus Pengajuan','Hapus pengajuan surat ini?',()=>{ srRemoveKey('suratPengajuan',id); if(adEditId===id) srAdNew(); renderSrPjList(); toast('Pengajuan dihapus.','ok'); }); }
 /* --- Siswa --- */
-function swGet(){ const g=id=>document.getElementById(id).value.trim(); return {siswa:{nama:g('sw_nama'),ttl:g('sw_ttl'),nis:g('sw_nis'),kelas:g('sw_kelas')},prestasi:prGet('sw')}; }
+function swGet(){ const g=id=>document.getElementById(id).value.trim(); return {siswa:{refId:window._swRef||'',nama:g('sw_nama'),ttl:g('sw_ttl'),nis:g('sw_nis'),kelas:g('sw_kelas')},prestasi:prGet('sw')}; }
 function srSwPreview(){ const c=srPrDefaults(), s=swGet(); srRenderLetter('sw_preview',null,{nomor:'',tanggal:srToday(),semester:c.semester,ta:c.ta,kepsek:c.kepsek,ttd:c.ttd,kop:c.kop,kertas:c.kertas,siswa:s.siswa,prestasi:s.prestasi}); }
 function initSrSurat(){
-  const nm=(currentUser.nama||'').trim().toLowerCase(), sv=DB.get('siswa',[]).find(x=>(x.nama||'').trim().toLowerCase()===nm);
-  const rb=sv?(DB.get('rombel',[]).find(r=>r.id===sv.rombelId)||{}).nama:'';
-  document.getElementById('sw_nama').value=currentUser.nama||'';
-  document.getElementById('sw_ttl').value='';
-  document.getElementById('sw_nis').value=sv?[sv.nis,sv.nisn].filter(Boolean).join(' / '):'';
-  document.getElementById('sw_kelas').value=rb||'';
+  const sv=srMySiswa(), set=(id,v,ro)=>{ const e=document.getElementById(id); e.value=v||''; e.readOnly=!!ro; };
+  window._swRef=sv?sv.id:'';
+  set('sw_nama',sv?sv.nama:currentUser.nama,!!sv); set('sw_nis',sv?srSiswaNis(sv):'',!!(sv&&(sv.nis||sv.nisn)));
+  set('sw_kelas',sv?srRombelNama(sv.rombelId):'',!!(sv&&sv.rombelId)); set('sw_ttl',sv?srSiswaTtl(sv):'',!!(sv&&sv.tempatLahir&&sv.tglLahir));
+  document.getElementById('sw_note').textContent=sv?'Data diambil dari Data Master siswa. Data yang kosong dapat Anda lengkapi.':'Akun Anda belum terhubung dengan Data Siswa. Hubungi Administrator agar data dilengkapi di Data Master.';
   prRender('sw',[]); srSwPreview(); renderSwHistory();
 }
 function renderSwHistory(){
@@ -3576,6 +3612,66 @@ function submitSurat(){
   const rec={id,userId:currentUser.id,userNama:currentUser.nama,status:'Diajukan',createdAt:Date.now(),catatan:'',nomor:'',tanggal:srToday(),
     semester:c.semester,ta:c.ta,kepsek:c.kepsek,ttd:c.ttd,kop:c.kop,kertas:c.kertas,siswa:s.siswa,prestasi:pr};
   srPutMap('suratPengajuan',{[id]:rec}).then(()=>{ toast('Pengajuan surat berhasil dikirim.','ok'); prRender('sw',[]); renderSwHistory(); srSwPreview(); });
+}
+
+/* =========================================================
+   TAUTAN DATA MASTER, GENERATE USER, KEBIJAKAN KATA SANDI
+========================================================= */
+function srRombelNama(id){ return (DB.get('rombel',[]).find(r=>r.id===id)||{}).nama||''; }
+function srSiswaTtl(sv){ return [sv.tempatLahir, sv.tglLahir?srFmt(sv.tglLahir):''].filter(Boolean).join(', '); }
+function srSiswaNis(sv){ return [sv.nis,sv.nisn].filter(Boolean).join(' / '); }
+function srSiswaOpts(){ return '<option value="">— Pilih siswa dari Data Master —</option>'+DB.get('siswa',[]).slice().sort((a,b)=>(a.nama||'').localeCompare(b.nama||'')).map(s=>'<option value="'+s.id+'">'+esc(s.nama)+' — '+esc(s.nisn||s.nis||'-')+' — '+esc(srRombelNama(s.rombelId)||'-')+'</option>').join(''); }
+function srGuruOpts(){ return '<option value="">— Pilih dari Data Guru —</option>'+DB.get('guru',[]).slice().sort((a,b)=>(a.nama||'').localeCompare(b.nama||'')).map(g=>'<option value="'+g.id+'">'+esc(g.nama)+(g.nip?' — '+esc(g.nip):'')+'</option>').join(''); }
+function srGuruByNip(nip){ const n=String(nip||'').replace(/\s+/g,''); const g=n&&DB.get('guru',[]).find(x=>String(x.nip||'').replace(/\s+/g,'')===n); return g?g.id:''; }
+function adPickSiswa(){
+  const sv=DB.get('siswa',[]).find(x=>x.id===document.getElementById('ad_pick_siswa').value); if(!sv) return;
+  document.getElementById('ad_sn').value=sv.nama||''; document.getElementById('ad_sttl').value=srSiswaTtl(sv);
+  document.getElementById('ad_snis').value=srSiswaNis(sv); document.getElementById('ad_skelas').value=srRombelNama(sv.rombelId);
+  srAdPreview();
+}
+function adPickGuru(which){
+  const g=DB.get('guru',[]).find(x=>x.id===document.getElementById('ad_pick_'+which).value); if(!g) return;
+  if(which==='kepsek'){ document.getElementById('ad_kn').value=g.nama||''; document.getElementById('ad_knip').value=g.nip||''; if(g.pangkat) document.getElementById('ad_kpang').value=g.pangkat; }
+  else { document.getElementById('ad_tn').value=g.nama||''; document.getElementById('ad_tnip').value=g.nip||''; }
+  srAdPreview();
+}
+function srMySiswa(){
+  const sv=DB.get('siswa',[]), nm=(currentUser.nama||'').trim().toLowerCase();
+  return sv.find(x=>x.id===currentUser.refId) || sv.find(x=>x.nisn&&x.nisn===currentUser.username) || sv.find(x=>(x.nama||'').trim().toLowerCase()===nm) || null;
+}
+
+/* ---- Generate user dari Data Master ---- */
+const cleanId=x=>String(x||'').replace(/\s+/g,'');
+function guruRole(j){ j=(j||'').toLowerCase(); if(/wakil|waka/.test(j)) return 'wakasek'; if(/kepala sekolah|kepsek/.test(j)) return 'kepsek'; if(/\bbk\b|bimbingan|konseling/.test(j)) return 'bk'; if(/tata usaha|\btu\b|staf|staff/.test(j)) return 'tu'; return 'mapel'; }
+function genUsers(kind){
+  const users=DB.get('users',[]), isS=kind==='siswa', src=DB.get(isS?'siswa':'guru',[]);
+  const key=isS?'nisn':'nip', cand=[]; let noId=0, exist=0;
+  src.forEach(x=>{
+    const id=cleanId(x[key]);
+    if(!id){ noId++; return; }
+    if(users.some(u=>u.username===id)||cand.some(c=>c.username===id)){ exist++; return; }
+    cand.push({id:uid('u'),nama:x.nama,username:id,password:id,role:isS?'siswa':guruRole(x.jabatan),refType:kind,refId:x.id,mustChange:true});
+  });
+  if(!cand.length){ toast('Tidak ada akun baru. '+(noId?noId+' data tanpa '+key.toUpperCase()+'. ':'')+(exist?exist+' sudah memiliki akun.':''),'err'); return; }
+  confirmAction('Generate User '+(isS?'Siswa':'Guru'),
+    cand.length+' akun baru akan dibuat'+(exist?', '+exist+' dilewati karena sudah ada':'')+(noId?', '+noId+' dilewati karena '+key.toUpperCase()+' kosong':'')+'. Username dan kata sandi awal = '+key.toUpperCase()+'. Pengguna wajib menggantinya saat login pertama.',
+    ()=>{ DB.set('users',users.concat(cand)); renderUsTable(); toast(cand.length+' akun '+(isS?'siswa':'guru')+' berhasil dibuat.','ok'); },'Generate');
+}
+
+/* ---- Kebijakan kata sandi ---- */
+function pwChecks(p){ return [p.length>=8, /[A-Za-z]/.test(p), /\d/.test(p), /[^A-Za-z0-9]/.test(p)]; }
+function pwValid(p){ return pwChecks(p).every(Boolean); }
+const PW_MSG='Kata sandi minimal 8 karakter dan harus mengandung huruf, angka, dan simbol.';
+function fpCheck(){ const c=pwChecks(document.getElementById('fp_new').value); c.forEach((ok,i)=>document.getElementById('fpr'+i).classList.toggle('ok',ok)); }
+function showForcePw(){ ['fp_new','fp_new2'].forEach(id=>document.getElementById(id).value=''); fpCheck(); document.getElementById('pwModalBg').classList.add('show'); }
+function saveForcePw(){
+  const p1=document.getElementById('fp_new').value, p2=document.getElementById('fp_new2').value;
+  if(!pwValid(p1)){ toast(PW_MSG,'err'); return; }
+  if(p1!==p2){ toast('Konfirmasi kata sandi tidak sama.','err'); return; }
+  if(p1===currentUser.password||p1===currentUser.username){ toast('Kata sandi baru tidak boleh sama dengan kata sandi lama atau username.','err'); return; }
+  DB.set('users',DB.get('users',[]).map(u=>u.id===currentUser.id?{...u,password:p1,mustChange:false}:u));
+  currentUser={...currentUser,password:p1,mustChange:false}; sessionStorage.setItem('sikap_session',JSON.stringify(currentUser));
+  document.getElementById('pwModalBg').classList.remove('show'); toast('Kata sandi berhasil diperbarui.','ok');
 }
 
 /* =========================================================
