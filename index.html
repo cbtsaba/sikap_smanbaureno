@@ -594,6 +594,16 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
 .kop-btns{display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
 .lt-full{width:100%;display:block;margin-bottom:8px;}
 .pill-blue{background:var(--navy-100);color:var(--navy-800);}
+
+/* ---------- Surat prestasi: editor & status ---------- */
+.pr-row{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;border:1.5px dashed #b9d6d6;border-radius:14px;padding:12px 14px;margin-bottom:12px;background:#fafdfd;}
+.pr-row .full,.pr-h{grid-column:1/-1;}
+.pr-h{display:flex;justify-content:space-between;align-items:center;color:var(--navy-800);}
+.notice{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--gold-100);border:1px solid #f2c797;color:#8a4b10;border-radius:12px;padding:11px 16px;margin-bottom:16px;font-weight:600;}
+.stb{display:inline-block;padding:3px 11px;border-radius:20px;font-size:11.5px;font-weight:800;}
+.stb.Diajukan{background:#fff1e0;color:#a85d12;}
+.stb.Disetujui{background:#dff5e6;color:#1f7a3d;}
+.stb.Ditolak{background:#fde6e4;color:#b3261e;}
 </style>
 </head>
 <body>
@@ -786,6 +796,96 @@ td .cb-input,th .cb-input{padding:6px 28px 6px 9px;font-size:12.5px;border-radiu
       <div class="topbar"><div><h1>Logo Kop Surat</h1><div class="desc">Tersedia 3 kotak kop surat. Beri nama, unggah logo, dan isi teks kop untuk masing-masing.</div></div></div>
       <div class="kop-grid" id="kopSlots"></div>
       <div class="form-actions" style="margin-top:16px;"><button class="btn btn-dark" onclick="saveSrKop()">💾 Simpan Semua Kop Surat</button></div>
+    </section>
+
+    <!-- ===== SURAT KETERANGAN PRESTASI (ADMIN) ===== -->
+    <section class="page" id="page-sr_prestasi">
+      <div class="topbar"><div><h1>Surat Keterangan Prestasi</h1><div class="desc">Semua item surat dapat diedit Administrator. Buka pengajuan siswa dari daftar di bawah untuk melengkapi dan menerbitkannya.</div></div></div>
+      <div class="notice" id="adEditBar" style="display:none;"><span id="adEditText"></span><button class="btn btn-sm" onclick="srAdNew()">Lepas / Buat Surat Baru</button></div>
+      <div class="grid g2" style="align-items:start;">
+        <div class="card" oninput="srAdPreview()" onchange="srAdPreview()">
+          <h3>Nomor, Tanggal, Semester</h3>
+          <div class="field"><label>Nomor surat</label><input id="ad_nomor" placeholder="400.3.8.6/883.1/101.6.22.7/2026"></div>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;">
+            <div class="field"><label>Tanggal surat</label><input id="ad_tgl" type="date"></div>
+            <div class="field"><label>Semester</label><select id="ad_sem"><option>Ganjil</option><option>Genap</option></select></div>
+            <div class="field"><label>Tahun ajaran</label><input id="ad_ta" placeholder="2026/2027"></div>
+          </div>
+          <h3 style="margin-top:20px;">Identitas Kepala Sekolah</h3>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="field"><label>Nama</label><input id="ad_kn"></div>
+            <div class="field"><label>NIP</label><input id="ad_knip"></div>
+            <div class="field"><label>Pangkat / Gol. Ruang</label><input id="ad_kpang"></div>
+            <div class="field"><label>Jabatan</label><input id="ad_kjab"></div>
+          </div>
+          <div class="field"><label>Unit kerja</label><input id="ad_kunit"></div>
+          <h3 style="margin-top:20px;">Identitas Siswa</h3>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="field"><label>Nama</label><input id="ad_sn"></div>
+            <div class="field"><label>Tempat, tanggal lahir</label><input id="ad_sttl" placeholder="Lamongan, 14 Agustus 2010"></div>
+            <div class="field"><label>NIS / NISN</label><input id="ad_snis" placeholder="7980 / 0101342829"></div>
+            <div class="field"><label>Kelas</label><input id="ad_skelas" placeholder="XI-1"></div>
+          </div>
+          <h3 style="margin-top:20px;">Tabel Prestasi</h3>
+          <div id="ad_rows"></div>
+          <button class="btn btn-sm" onclick="prAdd('ad')">＋ Tambah Prestasi</button>
+          <h3 style="margin-top:20px;">Identitas Penanda Tangan</h3>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="field"><label>Kota</label><input id="ad_tk"></div>
+            <div class="field"><label>Jabatan</label><input id="ad_tj"></div>
+            <div class="field"><label>Nama</label><input id="ad_tn"></div>
+            <div class="field"><label>NIP</label><input id="ad_tnip"></div>
+          </div>
+          <h3 style="margin-top:20px;">Tampilan</h3>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="field"><label>Kop surat</label><select id="ad_kop"></select></div>
+            <div class="field"><label>Ukuran kertas</label><select id="ad_kertas"><option value="A4">A4 (210 × 297 mm)</option><option value="F4">F4 / Folio (215 × 330 mm)</option><option value="Letter">Letter (216 × 279 mm)</option><option value="Legal">Legal (216 × 356 mm)</option></select></div>
+          </div>
+          <div class="field" id="ad_catWrap" style="display:none;"><label>Catatan untuk siswa (opsional)</label><input id="ad_catatan" placeholder="Contoh: bukti prestasi belum lengkap"></div>
+          <div class="form-actions" style="flex-wrap:wrap;">
+            <button class="btn btn-dark" onclick="srAdPrint()">🖨️ Cetak / Simpan PDF</button>
+            <button class="btn btn-gold" onclick="srAdSaveDefault()">⭐ Simpan Sebagai Default</button>
+          </div>
+          <div class="form-actions" id="adEditBtns" style="display:none;flex-wrap:wrap;">
+            <button class="btn" onclick="srAdSave('')">💾 Simpan Perubahan</button>
+            <button class="btn btn-dark" onclick="srAdSave('Disetujui')">✅ Setujui &amp; Terbitkan</button>
+            <button class="btn btn-red" onclick="srAdSave('Ditolak')">❌ Tolak</button>
+          </div>
+          <div class="helptext">“Simpan Sebagai Default” menyimpan kepala sekolah, semester, tahun ajaran, penanda tangan, kop, dan kertas untuk pengajuan siswa berikutnya.</div>
+        </div>
+        <div class="card"><h3>Pratinjau Surat</h3><div class="helptext" id="ad_kertasInfo"></div><div class="letter-wrap"><div class="letter" id="ad_preview"></div></div></div>
+      </div>
+      <div class="card" style="margin-top:18px;">
+        <h3>Pengajuan Surat dari Siswa</h3>
+        <div class="table-wrap"><table><thead><tr><th>No.</th><th>Diajukan</th><th>Siswa</th><th>Prestasi</th><th>Status</th><th>Nomor Surat</th><th></th></tr></thead><tbody id="srPjTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ===== PENGAJUAN SURAT (SISWA) ===== -->
+    <section class="page" id="page-sr_surat">
+      <div class="topbar"><div><h1>Pengajuan Surat</h1><div class="desc">Ajukan Surat Keterangan Prestasi. Anda hanya mengisi identitas siswa dan tabel prestasi; nomor, tanggal, dan data lainnya dilengkapi Administrator.</div></div></div>
+      <div class="grid g2" style="align-items:start;">
+        <div class="card" oninput="srSwPreview()" onchange="srSwPreview()">
+          <h3>Jenis Surat</h3>
+          <div class="field"><input value="Surat Keterangan Prestasi" disabled></div>
+          <h3 style="margin-top:20px;">Identitas Siswa</h3>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="field"><label>Nama</label><input id="sw_nama"></div>
+            <div class="field"><label>Tempat, tanggal lahir</label><input id="sw_ttl" placeholder="Lamongan, 14 Agustus 2010"></div>
+            <div class="field"><label>NIS / NISN</label><input id="sw_nis" placeholder="7980 / 0101342829"></div>
+            <div class="field"><label>Kelas</label><input id="sw_kelas" placeholder="XI-1"></div>
+          </div>
+          <h3 style="margin-top:20px;">Tabel Prestasi</h3>
+          <div id="sw_rows"></div>
+          <button class="btn btn-sm" onclick="prAdd('sw')">＋ Tambah Prestasi</button>
+          <div class="form-actions"><button class="btn btn-dark" id="swBtn" onclick="submitSurat()">📨 Ajukan Surat</button></div>
+        </div>
+        <div class="card"><h3>Pratinjau Surat</h3><div class="helptext">Nomor dan tanggal akan diisi Administrator saat surat diterbitkan.</div><div class="letter-wrap"><div class="letter" id="sw_preview"></div></div></div>
+      </div>
+      <div class="card" style="margin-top:18px;">
+        <h3>Riwayat Pengajuan Surat Saya</h3>
+        <div class="table-wrap"><table><thead><tr><th>No.</th><th>Diajukan</th><th>Jenis Surat</th><th>Status</th><th>Nomor Surat</th><th>Catatan</th><th></th></tr></thead><tbody id="swHistory"></tbody></table></div>
+      </div>
     </section>
 
     <section class="page" id="page-sr_kode">
@@ -1262,7 +1362,7 @@ const firebaseConfig = {
   appId: "1:510705567670:web:4476d76f9a3730da056317"
 };
 const FB_ROOT = 'sikap_data';
-const DB_KEYS = ['profile','users','tahunAjaran','rombel','guru','siswa','kodeAbsen','kodePelanggaran','absensi','pelanggaran','waLog','waTpl','suratTpl','suratKode','suratCounter','suratLog','suratKop','suratTpls','suratNo'];
+const DB_KEYS = ['profile','users','tahunAjaran','rombel','guru','siswa','kodeAbsen','kodePelanggaran','absensi','pelanggaran','waLog','waTpl','suratTpl','suratKode','suratCounter','suratLog','suratKop','suratTpls','suratNo','suratPrestasiCfg','suratPengajuan'];
 
 let fbApp = null, fbDb = null;
 let dbCache = {};
@@ -1516,8 +1616,10 @@ function allowedMenus(){ return ROLE_MENUS[normRole(currentUser.role)] || ['prof
 function moduleNav(){
   if(currentModule==='pelanggaran') return normRole(currentUser.role)==='admin' ? NAV_ADMIN : NAV_USER;
   if(currentModule==='persuratan') return normRole(currentUser.role)==='admin'
-    ? [{group:'Persuratan', items:[['sr_template','📝','Template Surat'],['sr_tplno','🔢','Template Nomor Surat'],['sr_kop','🖼️','Logo Kop Surat'],['sr_kode','🔖','Kode Persuratan'],['sr_nomor','🔢','Nomor Urut Surat'],['sr_rekap','📁','Rekap Surat Keluar']]}]
-    : [{group:'Persuratan', items:[['sr_ajukan','📨','Pengajuan Nomor Surat']]}];
+    ? [{group:'Persuratan', items:[['sr_template','📝','Template Surat'],['sr_tplno','🔢','Template Nomor Surat'],['sr_kop','🖼️','Logo Kop Surat'],['sr_prestasi','🏅','Surat Ket. Prestasi'],['sr_kode','🔖','Kode Persuratan'],['sr_nomor','🔢','Nomor Urut Surat'],['sr_rekap','📁','Rekap Surat Keluar']]}]
+    : normRole(currentUser.role)==='siswa'
+      ? [{group:'Persuratan', items:[['sr_surat','📄','Pengajuan Surat']]}]
+      : [{group:'Persuratan', items:[['sr_ajukan','📨','Pengajuan Nomor Surat']]}];
   if(currentModule==='profilsekolah') return [{group:'Profil Sekolah', items:[['profil','🏫','Profil Sekolah']]}];
   if(currentModule==='profiluser'){
     return [{group:'Profil User', items:[['profiluser','👤','Profil Saya']]}];
@@ -1550,7 +1652,7 @@ function openModule(key){
   if(!m.ready){ document.getElementById('readyTitle').textContent=m.label; document.getElementById('readyModalBg').classList.add('show'); return; }
   if(!allowedMenus().includes(key)){ toast('Anda tidak memiliki akses ke menu ini.','err'); return; }
   currentModule = key;
-  const first = {pelanggaran:'dashboard', profilsekolah:'profil', profiluser:'profiluser', manajemenuser:'users', datamaster:'guru', persuratan:(normRole(currentUser.role)==='admin'?'sr_template':'sr_ajukan')}[key];
+  const first = {pelanggaran:'dashboard', profilsekolah:'profil', profiluser:'profiluser', manajemenuser:'users', datamaster:'guru', persuratan:(normRole(currentUser.role)==='admin'?'sr_template':normRole(currentUser.role)==='siswa'?'sr_surat':'sr_ajukan')}[key];
   currentPage = first; buildNav(); navigate(first);
 }
 function closeReady(){ document.getElementById('readyModalBg').classList.remove('show'); }
@@ -1597,6 +1699,8 @@ function navigate(pageId){
 function renderPageContent(pageId){
   if(pageId==='home') renderHome();
   if(pageId==='sr_template') renderSrTemplate();
+  if(pageId==='sr_prestasi') renderSrPrestasi();
+  if(pageId==='sr_surat') initSrSurat();
   if(pageId==='sr_tplno') renderSrTplNo();
   if(pageId==='sr_kop') renderSrKop();
   if(pageId==='sr_kode') renderSrKode();
@@ -3297,6 +3401,181 @@ function exportSrRekap(){
   const aoa=[['No.','Tanggal','Nomor Surat Lengkap','Kode','Penggunaan','Perihal','Pemohon','Peran']].concat(l.map((r,i)=>[i+1,srFmt(r.tanggal),r.nomorLengkap,r.kode,r.penggunaan,r.perihal,r.userNama,roleLabel(r.userRole)]));
   const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:6},{wch:18},{wch:34},{wch:12},{wch:30},{wch:40},{wch:22},{wch:20}];
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Surat Keluar'); XLSX.writeFile(wb,'Rekap_Surat_Keluar.xlsx'); toast('File Excel berhasil diunduh.','ok');
+}
+
+/* =========================================================
+   SURAT KETERANGAN PRESTASI
+========================================================= */
+const SR_PAPER={A4:[210,297],F4:[215,330],Letter:[216,279],Legal:[216,356]};
+const TINGKAT=['Sekolah','Kecamatan','Kabupaten','Provinsi','Nasional','Internasional'];
+const LETTER_CSS=`
+.pl{font-family:Arial,'Liberation Sans',Helvetica,sans-serif;line-height:1.4;color:#000;}
+.pl-title{text-align:center;font-weight:800;font-size:1.5em;text-decoration:underline;margin:12px 0 0;}
+.pl-no{text-align:center;margin-bottom:12px;}
+.pl .pl-id{border-collapse:collapse;margin:2px 0 2px 5%;width:auto;}
+.pl .pl-id td{padding:1px 0 !important;border:0 !important;vertical-align:top;background:none !important;}
+.pl .pl-id td:first-child{width:11.5em;}
+.pl .pl-id td:nth-child(2){width:1.1em;}
+.pl .pl-tbl{width:100%;border-collapse:collapse;margin:6px 0;}
+.pl .pl-tbl th,.pl .pl-tbl td{border:1px solid #000 !important;padding:3px 6px !important;vertical-align:top;text-align:left;background:none !important;color:#000;font-size:inherit !important;text-transform:none !important;letter-spacing:0 !important;}
+.pl .pl-tbl th{text-align:center;font-weight:700;}
+.pl .pl-tbl tr{background:none !important;}
+.pl-ttd{width:46%;margin:20px 0 0 auto;}
+.pl-sign{height:64px;}
+.lt-kop{display:flex;align-items:center;gap:12px;text-align:center;border-bottom:3px double #111;padding-bottom:8px;margin-bottom:10px;}
+.lt-logo{width:64px;height:64px;object-fit:contain;}
+.lt-kop-txt{flex:1;line-height:1.3;}
+.lt-big{font-size:1.45em;font-weight:700;}
+.lt-small{font-size:.9em;}
+.lt-full{width:100%;display:block;margin-bottom:8px;}
+`;
+document.head.insertAdjacentHTML('beforeend','<style>'+LETTER_CSS+'</style>');
+function srArr(x){ return Array.isArray(x)?x:Object.values(x||{}); }
+function srPutMap(key,map){ dbCache[key]={...(DB.get(key,{})||{}),...map}; return fbDb?fbDb.ref(FB_ROOT+'/'+key).update(map):Promise.resolve(); }
+function srRemoveKey(key,id){ const m={...(DB.get(key,{})||{})}; delete m[id]; dbCache[key]=m; return fbDb?fbDb.ref(FB_ROOT+'/'+key+'/'+id).remove():Promise.resolve(); }
+function srKopOpts(){ return '<option value="">Default (dari Profil Sekolah)</option>'+srKops().map((k,i)=>(k.nama||k.logo||k.kop3)?'<option value="'+i+'">'+esc(srKopLabel(k,i))+'</option>':'').join(''); }
+function srPrDefaults(){
+  const b={semester:'Ganjil',ta:'2026/2027',kop:'',kertas:'A4',
+    kepsek:{nama:'Muhammad Ma’ruf, S.Pd., M.Pd.',nip:'19690912 199802 1 006',pangkat:'Pembina Utama Muda / IV.c',jabatan:'Kepala Sekolah',unit:'SMA Negeri 1 Baureno Bojonegoro'},
+    ttd:{kota:'Baureno',jabatan:'Kepala SMA Negeri 1 Baureno',nama:'Muhammad Ma’ruf, S.Pd. M.Pd.',nip:'19690912 199802 1 006'}};
+  const c=DB.get('suratPrestasiCfg',{})||{};
+  return {...b,...c,kepsek:{...b.kepsek,...(c.kepsek||{})},ttd:{...b.ttd,...(c.ttd||{})}};
+}
+/* --- baris tabel prestasi (dipakai admin 'ad' dan siswa 'sw') --- */
+function prRender(pf,rows){
+  if(!rows.length) rows=[{}];
+  document.getElementById(pf+'_rows').innerHTML=rows.map((r,i)=>
+    '<div class="pr-row"><div class="pr-h"><b>Prestasi '+(i+1)+'</b><button class="btn btn-sm btn-red" onclick="prDel(\''+pf+'\','+i+')">Hapus</button></div>'+
+    '<div class="field full"><label>Prestasi</label><input class="pr-p" placeholder="Juara I Kategori Seni Tunggal Putri" value="'+esc(r.prestasi||'')+'"></div>'+
+    '<div class="field"><label>Tingkat</label><select class="pr-t">'+TINGKAT.map(t=>'<option'+(t===(r.tingkat||'Kabupaten')?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
+    '<div class="field"><label>Pelaksanaan</label><input class="pr-w" placeholder="02-04 Oktober 2026" value="'+esc(r.pelaksanaan||'')+'"></div>'+
+    '<div class="field full"><label>Kegiatan</label><input class="pr-k" placeholder="Kejuaraan Pencak Silat ... Tahun 2026" value="'+esc(r.kegiatan||'')+'"></div></div>').join('');
+}
+function prGet(pf){
+  return [...document.querySelectorAll('#'+pf+'_rows .pr-row')].map(el=>({prestasi:el.querySelector('.pr-p').value.trim(),tingkat:el.querySelector('.pr-t').value,kegiatan:el.querySelector('.pr-k').value.trim(),pelaksanaan:el.querySelector('.pr-w').value.trim()}));
+}
+function prPrev(pf){ pf==='ad'?srAdPreview():srSwPreview(); }
+function prAdd(pf){ const r=prGet(pf); r.push({}); prRender(pf,r); prPrev(pf); }
+function prDel(pf,i){ const r=prGet(pf); r.splice(i,1); prRender(pf,r); prPrev(pf); }
+/* --- isi surat --- */
+function srPrestasiHtml(d){
+  const k=(d.kop===''||d.kop==null)?null:srKops()[+d.kop], ks=d.kepsek, sw=d.siswa;
+  const idt=a=>'<table class="pl-id">'+a.map(x=>'<tr><td>'+x[0]+'</td><td>:</td><td>'+esc(x[1])+'</td></tr>').join('')+'</table>';
+  let rows=srArr(d.prestasi).filter(r=>r.prestasi||r.kegiatan||r.pelaksanaan); if(!rows.length) rows=[{}];
+  const tb='<table class="pl-tbl"><tr><th style="width:6%">No</th><th style="width:26%">Prestasi</th><th style="width:14%">Tingkat</th><th>Kegiatan</th><th style="width:17%">Pelaksanaan</th></tr>'+
+    rows.map((r,i)=>'<tr><td style="text-align:center">'+(i+1)+'</td><td>'+esc(r.prestasi||'')+'</td><td>'+esc(r.tingkat||'')+'</td><td>'+esc(r.kegiatan||'')+'</td><td>'+esc(r.pelaksanaan||'')+'</td></tr>').join('')+'</table>';
+  const t=d.ttd;
+  return '<div class="pl">'+srKopHtml(k)+'<div class="pl-title">SURAT KETERANGAN</div><div class="pl-no">Nomor: '+(d.nomor?esc(d.nomor):'………………………')+'</div>'+
+   '<div>Yang bertanda tangan dibawah ini Kepala '+esc(ks.unit)+':</div>'+
+   idt([['N a m a',ks.nama],['N I P',ks.nip],['Pangkat / Gol Ruang',ks.pangkat],['Jabatan',ks.jabatan],['Unit Kerja',ks.unit]])+
+   '<div style="margin-top:12px;">Menerangkan bahwa:</div>'+
+   idt([['N a m a',(sw.nama||'').toUpperCase()],['Tempat, Tanggal Lahir',sw.ttl],['NIS / NISN',sw.nis],['Kelas',sw.kelas]])+
+   '<div style="margin-top:12px;text-align:justify;">Adalah benar siswa '+esc(ks.unit)+' yang pada Semester '+esc(d.semester)+' Tahun Ajaran '+esc(d.ta)+' telah memperoleh prestasi sebagai berikut:</div>'+tb+
+   '<div style="margin-top:10px;text-align:justify;">Demikian surat keterangan ini dibuat berdasarkan data dan bukti prestasi yang dimiliki siswa yang bersangkutan dan untuk dipergunakan sebagaimana mestinya.</div>'+
+   '<div class="pl-ttd"><div>'+esc(t.kota)+', '+srFmt(d.tanggal)+'</div><div>'+esc(t.jabatan)+',</div><div class="pl-sign"></div><div><b>'+esc(t.nama)+'</b></div><div>NIP '+esc(t.nip)+'</div></div></div>';
+}
+function srRenderLetter(elId,infoId,d){
+  const el=document.getElementById(elId), pk=SR_PAPER[d.kertas]||SR_PAPER.A4;
+  el.style.aspectRatio=pk[0]+' / '+pk[1]; el.style.minHeight='auto'; el.innerHTML=srPrestasiHtml(d);
+  if(infoId) document.getElementById(infoId).textContent='Ukuran kertas: '+d.kertas+' ('+pk[0]+' × '+pk[1]+' mm)';
+}
+function srPrintLetter(d){
+  const pk=SR_PAPER[d.kertas]||SR_PAPER.A4, w=window.open('','_blank');
+  if(!w){ toast('Izinkan pop-up browser untuk mencetak surat.','err'); return; }
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Surat Keterangan Prestasi</title><style>'+LETTER_CSS+
+   '@page{size:'+pk[0]+'mm '+pk[1]+'mm;margin:14mm 18mm;}html,body{margin:0;background:#fff;}.sheet{font-size:12pt;}</style></head><body><div class="sheet">'+srPrestasiHtml(d)+
+   '</div><script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>');
+  w.document.close();
+}
+/* --- Admin --- */
+let adEditId=null;
+function adGet(){
+  const g=id=>document.getElementById(id).value.trim();
+  return {nomor:g('ad_nomor'),tanggal:document.getElementById('ad_tgl').value,semester:document.getElementById('ad_sem').value,ta:g('ad_ta'),
+    kepsek:{nama:g('ad_kn'),nip:g('ad_knip'),pangkat:g('ad_kpang'),jabatan:g('ad_kjab'),unit:g('ad_kunit')},
+    siswa:{nama:g('ad_sn'),ttl:g('ad_sttl'),nis:g('ad_snis'),kelas:g('ad_skelas')},prestasi:prGet('ad'),
+    ttd:{kota:g('ad_tk'),jabatan:g('ad_tj'),nama:g('ad_tn'),nip:g('ad_tnip')},kop:document.getElementById('ad_kop').value,kertas:document.getElementById('ad_kertas').value};
+}
+function adSet(d){
+  const s=(id,v)=>document.getElementById(id).value=v||'';
+  s('ad_nomor',d.nomor); s('ad_tgl',d.tanggal); s('ad_sem',d.semester); s('ad_ta',d.ta);
+  s('ad_kn',d.kepsek.nama); s('ad_knip',d.kepsek.nip); s('ad_kpang',d.kepsek.pangkat); s('ad_kjab',d.kepsek.jabatan); s('ad_kunit',d.kepsek.unit);
+  s('ad_sn',d.siswa.nama); s('ad_sttl',d.siswa.ttl); s('ad_snis',d.siswa.nis); s('ad_skelas',d.siswa.kelas);
+  s('ad_tk',d.ttd.kota); s('ad_tj',d.ttd.jabatan); s('ad_tn',d.ttd.nama); s('ad_tnip',d.ttd.nip);
+  s('ad_kop',d.kop); s('ad_kertas',d.kertas||'A4'); prRender('ad',srArr(d.prestasi));
+}
+function srAdPreview(){ srRenderLetter('ad_preview','ad_kertasInfo',adGet()); }
+function srAdNew(){
+  adEditId=null; const c=srPrDefaults();
+  adSet({nomor:'',tanggal:srToday(),semester:c.semester,ta:c.ta,kepsek:c.kepsek,siswa:{},prestasi:[],ttd:c.ttd,kop:c.kop,kertas:c.kertas});
+  document.getElementById('ad_catatan').value='';
+  ['adEditBar','adEditBtns','ad_catWrap'].forEach(id=>document.getElementById(id).style.display='none');
+  srAdPreview();
+}
+function renderSrPrestasi(){
+  if(!isAdminUser()) return;
+  document.getElementById('ad_kop').innerHTML=srKopOpts();
+  srAdNew(); renderSrPjList();
+}
+function srAdSaveDefault(){
+  const d=adGet();
+  DB.set('suratPrestasiCfg',{semester:d.semester,ta:d.ta,kepsek:d.kepsek,ttd:d.ttd,kop:d.kop,kertas:d.kertas});
+  toast('Disimpan sebagai default untuk pengajuan siswa berikutnya.','ok');
+}
+function srAdPrint(){ srPrintLetter(adGet()); }
+function srPjList(){ return srArr(DB.get('suratPengajuan',{})).filter(x=>x&&x.id).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); }
+function srStb(s){ return '<span class="stb '+esc(s)+'">'+esc(s)+'</span>'; }
+function renderSrPjList(){
+  const l=srPjList();
+  document.getElementById('srPjTable').innerHTML=l.length?l.map((p,i)=>
+    '<tr><td>'+(i+1)+'</td><td>'+srFmt(new Date(p.createdAt).toISOString().slice(0,10))+'</td><td><b>'+esc(p.siswa.nama)+'</b><div class="helptext" style="margin:0;">'+esc(p.siswa.kelas)+'</div></td><td>'+srArr(p.prestasi).length+' prestasi</td><td>'+srStb(p.status)+'</td><td class="mono">'+esc(p.nomor||'-')+'</td>'+
+    '<td><button class="btn btn-sm btn-dark" onclick="openSrPj(\''+p.id+'\')">Buka</button> <button class="btn btn-sm btn-red" onclick="deleteSrPj(\''+p.id+'\')">Hapus</button></td></tr>').join(''):'<tr class="empty-row"><td colspan="7">Belum ada pengajuan dari siswa</td></tr>';
+}
+function openSrPj(id){
+  const p=srArr(DB.get('suratPengajuan',{})).find(x=>x&&x.id===id); if(!p) return;
+  adEditId=id; adSet(p); document.getElementById('ad_catatan').value=p.catatan||'';
+  document.getElementById('adEditText').textContent='Mengedit pengajuan: '+p.siswa.nama+' — status '+p.status;
+  ['adEditBar','adEditBtns','ad_catWrap'].forEach(x=>document.getElementById(x).style.display='');
+  document.getElementById('adEditBar').style.display='flex';
+  srAdPreview(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function srAdSave(status){
+  if(!adEditId) return;
+  const d=adGet();
+  if(status==='Disetujui'&&(!d.nomor||!d.tanggal)){ toast('Isi nomor surat dan tanggal sebelum menyetujui.','err'); return; }
+  const old=srArr(DB.get('suratPengajuan',{})).find(x=>x&&x.id===adEditId); if(!old) return;
+  const rec={...old,...d,status:status||old.status,catatan:document.getElementById('ad_catatan').value.trim()};
+  srPutMap('suratPengajuan',{[adEditId]:rec}).then(()=>{ toast(status==='Disetujui'?'Surat disetujui dan diterbitkan.':status==='Ditolak'?'Pengajuan ditolak.':'Perubahan disimpan.','ok'); document.getElementById('adEditText').textContent='Mengedit pengajuan: '+rec.siswa.nama+' — status '+rec.status; renderSrPjList(); });
+}
+function deleteSrPj(id){ confirmAction('Hapus Pengajuan','Hapus pengajuan surat ini?',()=>{ srRemoveKey('suratPengajuan',id); if(adEditId===id) srAdNew(); renderSrPjList(); toast('Pengajuan dihapus.','ok'); }); }
+/* --- Siswa --- */
+function swGet(){ const g=id=>document.getElementById(id).value.trim(); return {siswa:{nama:g('sw_nama'),ttl:g('sw_ttl'),nis:g('sw_nis'),kelas:g('sw_kelas')},prestasi:prGet('sw')}; }
+function srSwPreview(){ const c=srPrDefaults(), s=swGet(); srRenderLetter('sw_preview',null,{nomor:'',tanggal:srToday(),semester:c.semester,ta:c.ta,kepsek:c.kepsek,ttd:c.ttd,kop:c.kop,kertas:c.kertas,siswa:s.siswa,prestasi:s.prestasi}); }
+function initSrSurat(){
+  const nm=(currentUser.nama||'').trim().toLowerCase(), sv=DB.get('siswa',[]).find(x=>(x.nama||'').trim().toLowerCase()===nm);
+  const rb=sv?(DB.get('rombel',[]).find(r=>r.id===sv.rombelId)||{}).nama:'';
+  document.getElementById('sw_nama').value=currentUser.nama||'';
+  document.getElementById('sw_ttl').value='';
+  document.getElementById('sw_nis').value=sv?[sv.nis,sv.nisn].filter(Boolean).join(' / '):'';
+  document.getElementById('sw_kelas').value=rb||'';
+  prRender('sw',[]); srSwPreview(); renderSwHistory();
+}
+function renderSwHistory(){
+  const l=srPjList().filter(p=>p.userId===currentUser.id);
+  document.getElementById('swHistory').innerHTML=l.length?l.map((p,i)=>
+    '<tr><td>'+(i+1)+'</td><td>'+srFmt(new Date(p.createdAt).toISOString().slice(0,10))+'</td><td>Surat Keterangan Prestasi</td><td>'+srStb(p.status)+'</td><td class="mono">'+esc(p.nomor||'-')+'</td><td>'+esc(p.catatan||'-')+'</td>'+
+    '<td>'+(p.status==='Disetujui'?'<button class="btn btn-sm btn-dark" onclick="printSwSurat(\''+p.id+'\')">🖨️ Cetak / PDF</button>':'')+'</td></tr>').join(''):'<tr class="empty-row"><td colspan="7">Belum ada pengajuan</td></tr>';
+}
+function printSwSurat(id){ const p=srArr(DB.get('suratPengajuan',{})).find(x=>x&&x.id===id&&x.userId===currentUser.id&&x.status==='Disetujui'); if(p) srPrintLetter(p); }
+function submitSurat(){
+  const s=swGet(), c=srPrDefaults();
+  if(!s.siswa.nama||!s.siswa.nis||!s.siswa.kelas){ toast('Lengkapi nama, NIS/NISN, dan kelas.','err'); return; }
+  const pr=s.prestasi.filter(r=>r.prestasi&&r.kegiatan);
+  if(!pr.length){ toast('Isi minimal satu prestasi (prestasi dan kegiatan).','err'); return; }
+  const id=uid('pj');
+  const rec={id,userId:currentUser.id,userNama:currentUser.nama,status:'Diajukan',createdAt:Date.now(),catatan:'',nomor:'',tanggal:srToday(),
+    semester:c.semester,ta:c.ta,kepsek:c.kepsek,ttd:c.ttd,kop:c.kop,kertas:c.kertas,siswa:s.siswa,prestasi:pr};
+  srPutMap('suratPengajuan',{[id]:rec}).then(()=>{ toast('Pengajuan surat berhasil dikirim.','ok'); prRender('sw',[]); renderSwHistory(); srSwPreview(); });
 }
 
 /* =========================================================
